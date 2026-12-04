@@ -1,0 +1,3153 @@
+# Drafted by `npm run scan`. Edit freely; re-running the scan writes a new draft, it does not merge.
+
+details: landscape.details.json
+description: |-
+  online-boutique: drafted by `npm run scan` at commit c7cb6d5. Facts only, each with file:line evidence.
+  Traced flows, names of outside systems and intent are added by the landscape-code-dive skill.
+code:
+  url: https://github.com/GoogleCloudPlatform/microservices-demo
+  commit: c7cb6d5
+resources:
+  - id: online-boutique
+    name: Online Boutique
+    subtitle: System
+    boundary: system
+    opens: Containers
+    description: |-
+      A demo web shop of microservices that talk gRPC: browse items, add them to a cart, check out.
+      Its purpose is to demonstrate GKE, Anthos and Google Cloud Operations (docs/purpose.md#purpose).
+      Evidence: src/frontend/main.go:150, docs/purpose.md#purpose
+    children:
+      - id: adservice
+        name: Ad service
+        subtitle: Container · Service, Java
+        boundary: application
+        opens: "Ad service: its parts"
+        description: |-
+          Returns text ads for the context words the frontend sends. gRPC GetAds.
+          Evidence: src/adservice/src/main/java/hipstershop/AdService.java:94
+          Made of: AdService.java 238 lines · AdServiceClient.java 116 lines (dev tool) · Dockerfile
+          Facts: Calls no other service. No database.
+        children:
+          - id: adservice.receives
+            name: Ads API
+            subtitle: Component · receives
+            boundary: module
+            description: |-
+              The gRPC server: returns ads for the categories asked for, or random ones.
+              Operations: GetAds
+              Evidence: src/adservice/src/main/java/hipstershop/AdService.java:94-118
+            children:
+              - id: adservice.receives/AdServiceImpl.getAds
+                name: AdServiceImpl.getAds
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/adservice/src/main/java/hipstershop/AdService.java:94-118"
+          - id: adservice.work
+            name: Ad selection
+            subtitle: Component · the work
+            boundary: module
+            description: |-
+              Ads by category; when none match, two at random.
+              Evidence: src/adservice/src/main/java/hipstershop/AdService.java:123-125, src/adservice/src/main/java/hipstershop/AdService.java:129-136, src/adservice/src/main/java/hipstershop/AdService.java:138-140
+            children:
+              - id: adservice.work/AdService.getAdsByCategory
+                name: AdService.getAdsByCategory
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/adservice/src/main/java/hipstershop/AdService.java:123-125"
+              - id: adservice.work/AdService.getRandomAds
+                name: AdService.getRandomAds
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/adservice/src/main/java/hipstershop/AdService.java:129-136"
+              - id: adservice.work/AdService.getInstance
+                name: AdService.getInstance
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/adservice/src/main/java/hipstershop/AdService.java:138-140"
+          - id: adservice.data
+            name: Ad catalogue (in memory)
+            subtitle: Component · keeps data
+            boundary: module
+            description: |-
+              Ads in a fixed map, built at startup. No database.
+              Evidence: src/adservice/src/main/java/hipstershop/AdService.java:149-193
+            children:
+              - id: adservice.data/AdService.createAdsMap
+                name: AdService.createAdsMap
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/adservice/src/main/java/hipstershop/AdService.java:149-193"
+          - id: adservice.startup
+            name: Startup & telemetry
+            subtitle: Component · starts up
+            boundary: module
+            description: |-
+              Starts the server on PORT; optional tracing.
+              Evidence: src/adservice/src/main/java/hipstershop/AdService.java:53-75, src/adservice/src/main/java/hipstershop/AdService.java:77-82, src/adservice/src/main/java/hipstershop/AdService.java:143-147, src/adservice/src/main/java/hipstershop/AdService.java:195-207, src/adservice/src/main/java/hipstershop/AdService.java:209-220, src/adservice/src/main/java/hipstershop/AdService.java:223-237
+            children:
+              - id: adservice.startup/AdService.start
+                name: AdService.start
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/adservice/src/main/java/hipstershop/AdService.java:53-75"
+              - id: adservice.startup/AdService.stop
+                name: AdService.stop
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/adservice/src/main/java/hipstershop/AdService.java:77-82"
+              - id: adservice.startup/AdService.blockUntilShutdown
+                name: AdService.blockUntilShutdown
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/adservice/src/main/java/hipstershop/AdService.java:143-147"
+              - id: adservice.startup/AdService.initStats
+                name: AdService.initStats
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/adservice/src/main/java/hipstershop/AdService.java:195-207"
+              - id: adservice.startup/AdService.initTracing
+                name: AdService.initTracing
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/adservice/src/main/java/hipstershop/AdService.java:209-220"
+              - id: adservice.startup/AdService.main
+                name: AdService.main
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/adservice/src/main/java/hipstershop/AdService.java:223-237"
+          - id: adservice.tool-adserviceclient
+            name: Ad service client
+            subtitle: Dev tool · not deployed
+            boundary: module
+            style: dashed
+            description: |-
+              A command-line client for trying the service by hand.
+              Evidence: src/adservice/src/main/java/hipstershop/AdServiceClient.java:40-47, src/adservice/src/main/java/hipstershop/AdServiceClient.java:50-53, src/adservice/src/main/java/hipstershop/AdServiceClient.java:55-57, src/adservice/src/main/java/hipstershop/AdServiceClient.java:60-74, src/adservice/src/main/java/hipstershop/AdServiceClient.java:76-86, src/adservice/src/main/java/hipstershop/AdServiceClient.java:88-95, src/adservice/src/main/java/hipstershop/AdServiceClient.java:101-115
+            children:
+              - id: adservice.tool-adserviceclient/AdServiceClient
+                name: AdServiceClient
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/adservice/src/main/java/hipstershop/AdServiceClient.java:40-47"
+              - id: adservice.tool-adserviceclient/AdServiceClient-2
+                name: AdServiceClient
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/adservice/src/main/java/hipstershop/AdServiceClient.java:50-53"
+              - id: adservice.tool-adserviceclient/AdServiceClient.shutdown
+                name: AdServiceClient.shutdown
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/adservice/src/main/java/hipstershop/AdServiceClient.java:55-57"
+              - id: adservice.tool-adserviceclient/AdServiceClient.getAds
+                name: AdServiceClient.getAds
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/adservice/src/main/java/hipstershop/AdServiceClient.java:60-74"
+              - id: adservice.tool-adserviceclient/AdServiceClient.getPortOrDefaultFromArgs
+                name: AdServiceClient.getPortOrDefaultFromArgs
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/adservice/src/main/java/hipstershop/AdServiceClient.java:76-86"
+              - id: adservice.tool-adserviceclient/AdServiceClient.getStringOrDefaultFromArgs
+                name: AdServiceClient.getStringOrDefaultFromArgs
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/adservice/src/main/java/hipstershop/AdServiceClient.java:88-95"
+              - id: adservice.tool-adserviceclient/AdServiceClient.main
+                name: AdServiceClient.main
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/adservice/src/main/java/hipstershop/AdServiceClient.java:101-115"
+      - id: cartservice
+        name: Cart service
+        subtitle: Container · Service, C#
+        boundary: application
+        opens: "Cart service: its parts"
+        description: |-
+          Keeps each session's cart. gRPC AddItem, GetCart, EmptyCart. Stores in Redis when REDIS_ADDR is set, else Spanner or AlloyDB.
+          Evidence: src/cartservice/src/services/CartService.cs:34, src/cartservice/src/Startup.cs:36
+          Made of: cartstore/ 506 lines · services/ 92 lines · Startup.cs 84 lines · Program.cs 26 lines · 1 test file (not read) · Dockerfile
+          Facts: Calls no other service.
+        children:
+          - id: cartservice.receives
+            name: CartService API
+            subtitle: Component · receives
+            boundary: module
+            description: |-
+              The gRPC server: 4 operations offered.
+              Operations: AddItem, GetCart, EmptyCart, Health.Check
+              Evidence: src/cartservice/src/services/CartService.cs:29-32, src/cartservice/src/services/CartService.cs:34-38, src/cartservice/src/services/CartService.cs:40-43, src/cartservice/src/services/CartService.cs:45-49, src/cartservice/src/services/HealthCheckService.cs:28-31, src/cartservice/src/services/HealthCheckService.cs:33-39
+            children:
+              - id: cartservice.receives/CartService
+                name: CartService
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/cartservice/src/services/CartService.cs:29-32"
+              - id: cartservice.receives/CartService.AddItem
+                name: CartService.AddItem
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/cartservice/src/services/CartService.cs:34-38"
+              - id: cartservice.receives/CartService.GetCart
+                name: CartService.GetCart
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/cartservice/src/services/CartService.cs:40-43"
+              - id: cartservice.receives/CartService.EmptyCart
+                name: CartService.EmptyCart
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/cartservice/src/services/CartService.cs:45-49"
+              - id: cartservice.receives/HealthCheckService
+                name: HealthCheckService
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/cartservice/src/services/HealthCheckService.cs:28-31"
+              - id: cartservice.receives/HealthCheckService.Check
+                name: HealthCheckService.Check
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/cartservice/src/services/HealthCheckService.cs:33-39"
+              - id: cartservice.receives.get
+                name: GET /
+                subtitle: API
+                color: "#c62828"
+                kind: member
+                description: |-
+                  Auth: none found.
+                  Evidence: src/cartservice/src/Startup.cs:77
+          - id: cartservice.data
+            name: Data
+            subtitle: Component · keeps data
+            boundary: module
+            description: |-
+              The code that loads or stores data: 16 functions (AlloyDBCartStore.cs, ICartStore.cs, RedisCartStore.cs, SpannerCartStore.cs).
+              Evidence: src/cartservice/src/cartstore/AlloyDBCartStore.cs:30-59, src/cartservice/src/cartstore/AlloyDBCartStore.cs:62-101, src/cartservice/src/cartstore/AlloyDBCartStore.cs:104-138, src/cartservice/src/cartstore/AlloyDBCartStore.cs:141-162, src/cartservice/src/cartstore/AlloyDBCartStore.cs:164-174, src/cartservice/src/cartstore/ICartStore.cs:1-26, src/cartservice/src/cartstore/RedisCartStore.cs:28-31, src/cartservice/src/cartstore/RedisCartStore.cs:33-66, src/cartservice/src/cartstore/RedisCartStore.cs:68-81, src/cartservice/src/cartstore/RedisCartStore.cs:83-104, and 6 more
+            children:
+              - id: cartservice.data/AlloyDBCartStore
+                name: AlloyDBCartStore
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/cartservice/src/cartstore/AlloyDBCartStore.cs:30-59"
+              - id: cartservice.data/AlloyDBCartStore.AddItemAsync
+                name: AlloyDBCartStore.AddItemAsync
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/cartservice/src/cartstore/AlloyDBCartStore.cs:62-101"
+              - id: cartservice.data/AlloyDBCartStore.GetCartAsync
+                name: AlloyDBCartStore.GetCartAsync
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/cartservice/src/cartstore/AlloyDBCartStore.cs:104-138"
+              - id: cartservice.data/AlloyDBCartStore.EmptyCartAsync
+                name: AlloyDBCartStore.EmptyCartAsync
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/cartservice/src/cartstore/AlloyDBCartStore.cs:141-162"
+              - id: cartservice.data/AlloyDBCartStore.Ping
+                name: AlloyDBCartStore.Ping
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/cartservice/src/cartstore/AlloyDBCartStore.cs:164-174"
+              - id: cartservice.data/ICartStore.cs
+                name: ICartStore.cs
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/cartservice/src/cartstore/ICartStore.cs:1-26"
+              - id: cartservice.data/RedisCartStore
+                name: RedisCartStore
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/cartservice/src/cartstore/RedisCartStore.cs:28-31"
+              - id: cartservice.data/RedisCartStore.AddItemAsync
+                name: RedisCartStore.AddItemAsync
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/cartservice/src/cartstore/RedisCartStore.cs:33-66"
+              - id: cartservice.data/RedisCartStore.EmptyCartAsync
+                name: RedisCartStore.EmptyCartAsync
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/cartservice/src/cartstore/RedisCartStore.cs:68-81"
+              - id: cartservice.data/RedisCartStore.GetCartAsync
+                name: RedisCartStore.GetCartAsync
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/cartservice/src/cartstore/RedisCartStore.cs:83-104"
+              - id: cartservice.data/RedisCartStore.Ping
+                name: RedisCartStore.Ping
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/cartservice/src/cartstore/RedisCartStore.cs:106-116"
+              - id: cartservice.data/SpannerCartStore
+                name: SpannerCartStore
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/cartservice/src/cartstore/SpannerCartStore.cs:30-51"
+              - id: cartservice.data/SpannerCartStore.AddItemAsync
+                name: SpannerCartStore.AddItemAsync
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/cartservice/src/cartstore/SpannerCartStore.cs:54-102"
+              - id: cartservice.data/SpannerCartStore.GetCartAsync
+                name: SpannerCartStore.GetCartAsync
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/cartservice/src/cartstore/SpannerCartStore.cs:105-142"
+              - id: cartservice.data/SpannerCartStore.EmptyCartAsync
+                name: SpannerCartStore.EmptyCartAsync
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/cartservice/src/cartstore/SpannerCartStore.cs:145-170"
+              - id: cartservice.data/SpannerCartStore.Ping
+                name: SpannerCartStore.Ping
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/cartservice/src/cartstore/SpannerCartStore.cs:172-182"
+          - id: cartservice.startup
+            name: Startup and config
+            subtitle: Component · starts up
+            boundary: module
+            description: |-
+              Configuration, server start and telemetry: 4 functions (Program.cs, Startup.cs).
+              Evidence: src/cartservice/src/Program.cs:21-25, src/cartservice/src/Startup.cs:18-21, src/cartservice/src/Startup.cs:27-60, src/cartservice/src/Startup.cs:63-82
+            children:
+              - id: cartservice.startup/CreateHostBuilder
+                name: CreateHostBuilder
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/cartservice/src/Program.cs:21-25"
+              - id: cartservice.startup/Startup
+                name: Startup
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/cartservice/src/Startup.cs:18-21"
+              - id: cartservice.startup/Startup.ConfigureServices
+                name: Startup.ConfigureServices
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/cartservice/src/Startup.cs:27-60"
+              - id: cartservice.startup/Startup.Configure
+                name: Startup.Configure
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/cartservice/src/Startup.cs:63-82"
+      - id: checkoutservice
+        name: Checkout service
+        subtitle: Container · Service, Go
+        boundary: application
+        opens: "Checkout service: its parts"
+        description: |-
+          Places an order: reads the cart, prices it, charges the card, ships it, empties the cart, asks for the confirmation email. gRPC PlaceOrder.
+          Evidence: src/checkoutservice/main.go:230
+          Made of: main.go 394 lines · money/ 132 lines · genproto/ generated (hidden) · 1 test file (not read) · Dockerfile
+          Facts: No database.
+        children:
+          - id: checkoutservice.receives
+            name: Checkout API
+            subtitle: Component · receives
+            boundary: module
+            description: |-
+              The gRPC server: one operation, plus a health check for Kubernetes.
+              Operations: Health.Check, Health.Watch, PlaceOrder
+              Evidence: src/checkoutservice/main.go:222-224, src/checkoutservice/main.go:226-228, src/checkoutservice/main.go:230-280
+            children:
+              - id: checkoutservice.receives/checkoutService.Check
+                name: checkoutService.Check
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/checkoutservice/main.go:222-224"
+              - id: checkoutservice.receives/checkoutService.Watch
+                name: checkoutService.Watch
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/checkoutservice/main.go:226-228"
+              - id: checkoutservice.receives/checkoutService.PlaceOrder
+                name: checkoutService.PlaceOrder
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/checkoutservice/main.go:230-280"
+          - id: checkoutservice.work
+            name: Order placement
+            subtitle: Component · the work
+            boundary: module
+            description: |-
+              Gets the cart, prices each item in the customer's currency and quotes shipping, before the card is charged and the order shipped.
+              Evidence: src/checkoutservice/main.go:288-311
+            children:
+              - id: checkoutservice.work/checkoutService.prepareOrderItemsAndShippingQuoteFromCart
+                name: checkoutService.prepareOrderItemsAndShippingQuoteFromCart
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/checkoutservice/main.go:288-311"
+          - id: checkoutservice.work-money
+            name: Money
+            subtitle: Component · the work
+            boundary: module
+            description: |-
+              Adds and multiplies prices held as units and nanos, so totals never lose a cent.
+              Evidence: src/checkoutservice/money/money.go:35-37, src/checkoutservice/money/money.go:39-41, src/checkoutservice/money/money.go:43-52, src/checkoutservice/money/money.go:56-58, src/checkoutservice/money/money.go:62-64, src/checkoutservice/money/money.go:68-71, src/checkoutservice/money/money.go:74-79, src/checkoutservice/money/money.go:83-88, src/checkoutservice/money/money.go:93-121, src/checkoutservice/money/money.go:125-132
+            children:
+              - id: checkoutservice.work-money/IsValid
+                name: IsValid
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/checkoutservice/money/money.go:35-37"
+              - id: checkoutservice.work-money/signMatches
+                name: signMatches
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/checkoutservice/money/money.go:39-41"
+              - id: checkoutservice.work-money/validNanos
+                name: validNanos
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/checkoutservice/money/money.go:43-52"
+              - id: checkoutservice.work-money/IsNegative
+                name: IsNegative
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/checkoutservice/money/money.go:56-58"
+              - id: checkoutservice.work-money/AreSameCurrency
+                name: AreSameCurrency
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/checkoutservice/money/money.go:62-64"
+              - id: checkoutservice.work-money/AreEquals
+                name: AreEquals
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/checkoutservice/money/money.go:68-71"
+              - id: checkoutservice.work-money/Negate
+                name: Negate
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/checkoutservice/money/money.go:74-79"
+              - id: checkoutservice.work-money/Must
+                name: Must
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/checkoutservice/money/money.go:83-88"
+              - id: checkoutservice.work-money/Sum
+                name: Sum
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/checkoutservice/money/money.go:93-121"
+              - id: checkoutservice.work-money/MultiplySlow
+                name: MultiplySlow
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/checkoutservice/money/money.go:125-132"
+          - id: checkoutservice.calls
+            name: Service clients
+            subtitle: Component · calls out
+            boundary: module
+            description: |-
+              One gRPC connection per service, addresses from environment variables.
+              Calls: quoteShipping, getUserCart, emptyUserCart, prepOrderItems, convertCurrency, chargeCard, sendOrderConfirmation, shipOrder
+              Evidence: src/checkoutservice/main.go:313-322, src/checkoutservice/main.go:324-330, src/checkoutservice/main.go:332-337, src/checkoutservice/main.go:339-357, src/checkoutservice/main.go:359-367, src/checkoutservice/main.go:369-377, src/checkoutservice/main.go:379-384, src/checkoutservice/main.go:386-394
+            children:
+              - id: checkoutservice.calls/checkoutService.quoteShipping
+                name: checkoutService.quoteShipping
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/checkoutservice/main.go:313-322"
+              - id: checkoutservice.calls/checkoutService.getUserCart
+                name: checkoutService.getUserCart
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/checkoutservice/main.go:324-330"
+              - id: checkoutservice.calls/checkoutService.emptyUserCart
+                name: checkoutService.emptyUserCart
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/checkoutservice/main.go:332-337"
+              - id: checkoutservice.calls/checkoutService.prepOrderItems
+                name: checkoutService.prepOrderItems
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/checkoutservice/main.go:339-357"
+              - id: checkoutservice.calls/checkoutService.convertCurrency
+                name: checkoutService.convertCurrency
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/checkoutservice/main.go:359-367"
+              - id: checkoutservice.calls/checkoutService.chargeCard
+                name: checkoutService.chargeCard
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/checkoutservice/main.go:369-377"
+              - id: checkoutservice.calls/checkoutService.sendOrderConfirmation
+                name: checkoutService.sendOrderConfirmation
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/checkoutservice/main.go:379-384"
+              - id: checkoutservice.calls/checkoutService.shipOrder
+                name: checkoutService.shipOrder
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/checkoutservice/main.go:386-394"
+          - id: checkoutservice.startup
+            name: Startup & telemetry
+            subtitle: Component · starts up
+            boundary: module
+            description: |-
+              Reads PORT and the addresses of the six services it calls from the environment; optional tracing and profiler.
+              Evidence: src/checkoutservice/main.go:52-64, src/checkoutservice/main.go:88-148, src/checkoutservice/main.go:150-152, src/checkoutservice/main.go:154-178, src/checkoutservice/main.go:180-200, src/checkoutservice/main.go:202-208, src/checkoutservice/main.go:210-220
+            children:
+              - id: checkoutservice.startup/init
+                name: init
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/checkoutservice/main.go:52-64"
+              - id: checkoutservice.startup/main
+                name: main
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/checkoutservice/main.go:88-148"
+              - id: checkoutservice.startup/initStats
+                name: initStats
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/checkoutservice/main.go:150-152"
+              - id: checkoutservice.startup/initTracing
+                name: initTracing
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/checkoutservice/main.go:154-178"
+              - id: checkoutservice.startup/initProfiling
+                name: initProfiling
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/checkoutservice/main.go:180-200"
+              - id: checkoutservice.startup/mustMapEnv
+                name: mustMapEnv
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/checkoutservice/main.go:202-208"
+              - id: checkoutservice.startup/mustConnGRPC
+                name: mustConnGRPC
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/checkoutservice/main.go:210-220"
+      - id: currencyservice
+        name: Currency service
+        subtitle: Container · Service, Node.js
+        boundary: application
+        opens: "Currency service: its parts"
+        description: |-
+          Lists supported currencies and converts an amount from one to another, from a JSON file of rates. gRPC.
+          Evidence: src/currencyservice/server.js:138, src/currencyservice/server.js:110
+          Made of: server.js 198 lines · client.js 68 lines (dev tool) · Dockerfile
+          Facts: Calls no other service. No database.
+        children:
+          - id: currencyservice.receives
+            name: CurrencyService API
+            subtitle: Component · receives
+            boundary: module
+            description: |-
+              The gRPC server: 3 operations offered.
+              Operations: GetSupportedCurrencies, Convert, Health.Check
+              Evidence: src/currencyservice/server.js:128-133, src/currencyservice/server.js:138-169, src/currencyservice/server.js:174-176
+            children:
+              - id: currencyservice.receives/getSupportedCurrencies
+                name: getSupportedCurrencies
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/currencyservice/server.js:128-133"
+              - id: currencyservice.receives/convert
+                name: convert
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/currencyservice/server.js:138-169"
+              - id: currencyservice.receives/check
+                name: check
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/currencyservice/server.js:174-176"
+          - id: currencyservice.work
+            name: Logic
+            subtitle: Component · the work
+            boundary: module
+            description: |-
+              The code that does the work: 1 function.
+              Evidence: src/currencyservice/server.js:117-123
+            children:
+              - id: currencyservice.work/_carry
+                name: _carry
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/currencyservice/server.js:117-123"
+          - id: currencyservice.data
+            name: Data
+            subtitle: Component · keeps data
+            boundary: module
+            description: |-
+              The code that loads or stores data: 1 function.
+              Evidence: src/currencyservice/server.js:109-112
+            children:
+              - id: currencyservice.data/_getCurrencyData
+                name: _getCurrencyData
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/currencyservice/server.js:109-112"
+          - id: currencyservice.startup
+            name: Startup and config
+            subtitle: Component · starts up
+            boundary: module
+            description: |-
+              Configuration, server start and telemetry: 2 functions.
+              Evidence: src/currencyservice/server.js:91-103, src/currencyservice/server.js:182-196
+            children:
+              - id: currencyservice.startup/_loadProto
+                name: _loadProto
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/currencyservice/server.js:91-103"
+              - id: currencyservice.startup/main
+                name: main
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/currencyservice/server.js:182-196"
+          - id: currencyservice.tool-client
+            name: client
+            subtitle: Dev tool · not deployed
+            boundary: module
+            style: dashed
+            description: |-
+              Not deployed: a program kept beside the service to try it by hand (client.js).
+              Evidence: src/currencyservice/client.js:50-52
+            children:
+              - id: currencyservice.tool-client/_moneyToString
+                name: _moneyToString
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/currencyservice/client.js:50-52"
+      - id: emailservice
+        name: Email service
+        subtitle: Container · Service, Python
+        boundary: application
+        opens: "Email service: its parts"
+        description: |-
+          Receives the order confirmation request. Runs in dummy mode: it logs the request and sends nothing.
+          Evidence: src/emailservice/email_server.py:109, src/emailservice/email_server.py:200
+          Made of: email_server.py 200 lines · logger.py 41 lines · email_client.py 39 lines (dev tool) · demo_pb2.py generated (hidden) · demo_pb2_grpc.py generated (hidden) · Dockerfile
+          Facts: Calls no other service. No database.
+        children:
+          - id: emailservice.receives
+            name: EmailService API
+            subtitle: Component · receives
+            boundary: module
+            description: |-
+              The gRPC server: 3 operations offered.
+              Operations: Health.Check, Health.Watch, SendOrderConfirmation
+              Evidence: src/emailservice/email_server.py:53-55, src/emailservice/email_server.py:57-59, src/emailservice/email_server.py:86-106, src/emailservice/email_server.py:109-111, src/emailservice/email_server.py:114-116
+            children:
+              - id: emailservice.receives/BaseEmailService.Check
+                name: BaseEmailService.Check
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/emailservice/email_server.py:53-55"
+              - id: emailservice.receives/BaseEmailService.Watch
+                name: BaseEmailService.Watch
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/emailservice/email_server.py:57-59"
+              - id: emailservice.receives/EmailService.SendOrderConfirmation
+                name: EmailService.SendOrderConfirmation
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/emailservice/email_server.py:86-106"
+              - id: emailservice.receives/DummyEmailService.SendOrderConfirmation
+                name: DummyEmailService.SendOrderConfirmation
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/emailservice/email_server.py:109-111"
+              - id: emailservice.receives/HealthCheck.Check
+                name: HealthCheck.Check
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/emailservice/email_server.py:114-116"
+          - id: emailservice.work
+            name: Logic
+            subtitle: Component · the work
+            boundary: module
+            description: |-
+              The code that does the work: 2 functions.
+              Evidence: src/emailservice/email_server.py:62-64, src/emailservice/email_server.py:67-84
+            children:
+              - id: emailservice.work/EmailService.__init__
+                name: EmailService.__init__
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/emailservice/email_server.py:62-64"
+              - id: emailservice.work/EmailService.send_email
+                name: EmailService.send_email
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/emailservice/email_server.py:67-84"
+          - id: emailservice.startup
+            name: Startup and config
+            subtitle: Component · starts up
+            boundary: module
+            description: |-
+              Configuration, server start and telemetry: 5 functions.
+              Evidence: src/emailservice/email_server.py:118-137, src/emailservice/email_server.py:139-163, src/emailservice/email_server.py:166-200, src/emailservice/logger.py:24-31, src/emailservice/logger.py:33-41
+            children:
+              - id: emailservice.startup/start
+                name: start
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/emailservice/email_server.py:118-137"
+              - id: emailservice.startup/initStackdriverProfiling
+                name: initStackdriverProfiling
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/emailservice/email_server.py:139-163"
+              - id: emailservice.startup/__main__
+                name: __main__
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/emailservice/email_server.py:166-200"
+              - id: emailservice.startup/CustomJsonFormatter.add_fields
+                name: CustomJsonFormatter.add_fields
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/emailservice/logger.py:24-31"
+              - id: emailservice.startup/getJSONLogger
+                name: getJSONLogger
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/emailservice/logger.py:33-41"
+          - id: emailservice.tool-email-client
+            name: email_client
+            subtitle: Dev tool · not deployed
+            boundary: module
+            style: dashed
+            description: |-
+              Not deployed: a program kept beside the service to try it by hand (email_client.py).
+              Evidence: src/emailservice/email_client.py:25-36, src/emailservice/email_client.py:38-39
+            children:
+              - id: emailservice.tool-email-client/send_confirmation_email
+                name: send_confirmation_email
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/emailservice/email_client.py:25-36"
+              - id: emailservice.tool-email-client/__main__
+                name: __main__
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/emailservice/email_client.py:38-39"
+      - id: frontend
+        name: Frontend
+        subtitle: Container · Service, Go
+        boundary: application
+        opens: "Frontend: its parts"
+        description: |-
+          The web site. Serves the HTML pages over HTTP and calls the other services over gRPC. Keeps a session id in a cookie; no sign-in.
+          Evidence: src/frontend/main.go:150, src/frontend/main.go:167
+          Made of: handlers.go 635 lines · main.go 235 lines · money/ 132 lines · rpc.go 127 lines · middleware.go 111 lines · validator/ 83 lines · packaging_info.go 79 lines · deployment_details.go 64 lines · genproto/ generated (hidden) · 2 test files (not read) · Dockerfile
+          Facts: No database.
+        children:
+          - id: frontend.receives
+            name: HTTP routes
+            subtitle: Component · receives
+            boundary: module
+            description: |-
+              The HTTP routes: 11 operations offered.
+              Operations: GET /, GET /product/{id}, POST /cart, POST /cart/empty, GET /cart, POST /cart/checkout, GET /assistant, GET /logout, GET /product-meta/{ids}, POST /bot, POST /setCurrency
+              Evidence: src/frontend/handlers.go:59-120, src/frontend/handlers.go:144-209, src/frontend/handlers.go:211-237, src/frontend/handlers.go:239-249, src/frontend/handlers.go:251-318, src/frontend/handlers.go:320-401, src/frontend/handlers.go:403-416, src/frontend/handlers.go:418-428, src/frontend/handlers.go:430-449, src/frontend/handlers.go:451-497, and 1 more
+            children:
+              - id: frontend.receives/frontendServer.homeHandler
+                name: frontendServer.homeHandler
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/frontend/handlers.go:59-120"
+              - id: frontend.receives/frontendServer.productHandler
+                name: frontendServer.productHandler
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/frontend/handlers.go:144-209"
+              - id: frontend.receives/frontendServer.addToCartHandler
+                name: frontendServer.addToCartHandler
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/frontend/handlers.go:211-237"
+              - id: frontend.receives/frontendServer.emptyCartHandler
+                name: frontendServer.emptyCartHandler
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/frontend/handlers.go:239-249"
+              - id: frontend.receives/frontendServer.viewCartHandler
+                name: frontendServer.viewCartHandler
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/frontend/handlers.go:251-318"
+              - id: frontend.receives/frontendServer.placeOrderHandler
+                name: frontendServer.placeOrderHandler
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/frontend/handlers.go:320-401"
+              - id: frontend.receives/frontendServer.assistantHandler
+                name: frontendServer.assistantHandler
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/frontend/handlers.go:403-416"
+              - id: frontend.receives/frontendServer.logoutHandler
+                name: frontendServer.logoutHandler
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/frontend/handlers.go:418-428"
+              - id: frontend.receives/frontendServer.getProductByID
+                name: frontendServer.getProductByID
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/frontend/handlers.go:430-449"
+              - id: frontend.receives/frontendServer.chatBotHandler
+                name: frontendServer.chatBotHandler
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/frontend/handlers.go:451-497"
+              - id: frontend.receives/frontendServer.setCurrencyHandler
+                name: frontendServer.setCurrencyHandler
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/frontend/handlers.go:499-523"
+              - id: frontend.receives.get
+                name: GET /
+                subtitle: API
+                color: "#c62828"
+                kind: member
+                description: |-
+                  Handler homeHandler. Auth: none found.
+                  Evidence: src/frontend/main.go:150
+              - id: frontend.receives.get-product-id
+                name: GET /product/{id}
+                subtitle: API
+                color: "#c62828"
+                kind: member
+                description: |-
+                  Handler productHandler. Auth: none found.
+                  Evidence: src/frontend/main.go:151
+              - id: frontend.receives.get-cart
+                name: GET /cart
+                subtitle: API
+                color: "#c62828"
+                kind: member
+                description: |-
+                  Handler viewCartHandler. Auth: none found.
+                  Evidence: src/frontend/main.go:152
+              - id: frontend.receives.post-cart
+                name: POST /cart
+                subtitle: API
+                color: "#c62828"
+                kind: member
+                description: |-
+                  Handler addToCartHandler. Auth: none found.
+                  Evidence: src/frontend/main.go:153
+              - id: frontend.receives.post-cart-empty
+                name: POST /cart/empty
+                subtitle: API
+                color: "#c62828"
+                kind: member
+                description: |-
+                  Handler emptyCartHandler. Auth: none found.
+                  Evidence: src/frontend/main.go:154
+              - id: frontend.receives.post-setcurrency
+                name: POST /setCurrency
+                subtitle: API
+                color: "#c62828"
+                kind: member
+                description: |-
+                  Handler setCurrencyHandler. Auth: none found.
+                  Evidence: src/frontend/main.go:155
+              - id: frontend.receives.get-logout
+                name: GET /logout
+                subtitle: API
+                color: "#c62828"
+                kind: member
+                description: |-
+                  Handler logoutHandler. Auth: none found.
+                  Evidence: src/frontend/main.go:156
+              - id: frontend.receives.post-cart-checkout
+                name: POST /cart/checkout
+                subtitle: API
+                color: "#c62828"
+                kind: member
+                description: |-
+                  Handler placeOrderHandler. Auth: none found.
+                  Evidence: src/frontend/main.go:157
+              - id: frontend.receives.get-assistant
+                name: GET /assistant
+                subtitle: API
+                color: "#c62828"
+                kind: member
+                description: |-
+                  Handler assistantHandler. Auth: none found.
+                  Evidence: src/frontend/main.go:158
+              - id: frontend.receives.any-robots.txt
+                name: ANY /robots.txt
+                subtitle: API
+                color: "#c62828"
+                kind: member
+                description: |-
+                  Auth: none found.
+                  Evidence: src/frontend/main.go:160
+              - id: frontend.receives.any-healthz
+                name: ANY /_healthz
+                subtitle: API
+                color: "#c62828"
+                kind: member
+                description: |-
+                  Auth: none found.
+                  Evidence: src/frontend/main.go:161
+              - id: frontend.receives.get-product-meta-ids
+                name: GET /product-meta/{ids}
+                subtitle: API
+                color: "#c62828"
+                kind: member
+                description: |-
+                  Handler getProductByID. Auth: none found.
+                  Evidence: src/frontend/main.go:162
+              - id: frontend.receives.post-bot
+                name: POST /bot
+                subtitle: API
+                color: "#c62828"
+                kind: member
+                description: |-
+                  Handler chatBotHandler. Auth: none found.
+                  Evidence: src/frontend/main.go:163
+          - id: frontend.work
+            name: Logic
+            subtitle: Component · the work
+            boundary: module
+            description: |-
+              The code that does the work: 16 functions.
+              Evidence: src/frontend/deployment_details.go:36-64, src/frontend/handlers.go:122-142, src/frontend/handlers.go:527-534, src/frontend/handlers.go:536-549, src/frontend/handlers.go:551-571, src/frontend/handlers.go:573-579, src/frontend/handlers.go:581-587, src/frontend/handlers.go:589-595, src/frontend/handlers.go:598-604, src/frontend/handlers.go:606-609, and 6 more
+            children:
+              - id: frontend.work/loadDeploymentDetails
+                name: loadDeploymentDetails
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/frontend/deployment_details.go:36-64"
+              - id: frontend.work/platformDetails.setPlatformDetails
+                name: platformDetails.setPlatformDetails
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/frontend/handlers.go:122-142"
+              - id: frontend.work/frontendServer.chooseAd
+                name: frontendServer.chooseAd
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/frontend/handlers.go:527-534"
+              - id: frontend.work/renderHTTPError
+                name: renderHTTPError
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/frontend/handlers.go:536-549"
+              - id: frontend.work/injectCommonTemplateData
+                name: injectCommonTemplateData
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/frontend/handlers.go:551-571"
+              - id: frontend.work/currentCurrency
+                name: currentCurrency
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/frontend/handlers.go:573-579"
+              - id: frontend.work/sessionID
+                name: sessionID
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/frontend/handlers.go:581-587"
+              - id: frontend.work/cartIDs
+                name: cartIDs
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/frontend/handlers.go:589-595"
+              - id: frontend.work/cartSize
+                name: cartSize
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/frontend/handlers.go:598-604"
+              - id: frontend.work/renderMoney
+                name: renderMoney
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/frontend/handlers.go:606-609"
+              - id: frontend.work/renderCurrencyLogo
+                name: renderCurrencyLogo
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/frontend/handlers.go:611-626"
+              - id: frontend.work/stringinSlice
+                name: stringinSlice
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/frontend/handlers.go:628-635"
+              - id: frontend.work/responseRecorder.Header
+                name: responseRecorder.Header
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/frontend/middleware.go:41-50"
+              - id: frontend.work/responseRecorder.WriteHeader
+                name: responseRecorder.WriteHeader
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/frontend/middleware.go:52-55"
+              - id: frontend.work/logHandler.ServeHTTP
+                name: logHandler.ServeHTTP
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/frontend/middleware.go:57-83"
+              - id: frontend.work/isPackagingServiceConfigured
+                name: isPackagingServiceConfigured
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/frontend/packaging_info.go:46-48"
+          - id: frontend.work-money
+            name: money
+            subtitle: Component · the work
+            boundary: module
+            description: |-
+              The money code: 10 functions (money.go).
+              Evidence: src/frontend/money/money.go:35-37, src/frontend/money/money.go:39-41, src/frontend/money/money.go:43-52, src/frontend/money/money.go:56-58, src/frontend/money/money.go:62-64, src/frontend/money/money.go:68-71, src/frontend/money/money.go:74-79, src/frontend/money/money.go:83-88, src/frontend/money/money.go:93-121, src/frontend/money/money.go:125-132
+            children:
+              - id: frontend.work-money/IsValid
+                name: IsValid
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/frontend/money/money.go:35-37"
+              - id: frontend.work-money/signMatches
+                name: signMatches
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/frontend/money/money.go:39-41"
+              - id: frontend.work-money/validNanos
+                name: validNanos
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/frontend/money/money.go:43-52"
+              - id: frontend.work-money/IsNegative
+                name: IsNegative
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/frontend/money/money.go:56-58"
+              - id: frontend.work-money/AreSameCurrency
+                name: AreSameCurrency
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/frontend/money/money.go:62-64"
+              - id: frontend.work-money/AreEquals
+                name: AreEquals
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/frontend/money/money.go:68-71"
+              - id: frontend.work-money/Negate
+                name: Negate
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/frontend/money/money.go:74-79"
+              - id: frontend.work-money/Must
+                name: Must
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/frontend/money/money.go:83-88"
+              - id: frontend.work-money/Sum
+                name: Sum
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/frontend/money/money.go:93-121"
+              - id: frontend.work-money/MultiplySlow
+                name: MultiplySlow
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/frontend/money/money.go:125-132"
+          - id: frontend.work-validator
+            name: validator
+            subtitle: Component · the work
+            boundary: module
+            description: |-
+              The validator code: 4 functions.
+              Evidence: src/frontend/validator/validator.go:60-62, src/frontend/validator/validator.go:64-66, src/frontend/validator/validator.go:68-70, src/frontend/validator/validator.go:73-83
+            children:
+              - id: frontend.work-validator/AddToCartPayload.Validate
+                name: AddToCartPayload.Validate
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/frontend/validator/validator.go:60-62"
+              - id: frontend.work-validator/PlaceOrderPayload.Validate
+                name: PlaceOrderPayload.Validate
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/frontend/validator/validator.go:64-66"
+              - id: frontend.work-validator/SetCurrencyPayload.Validate
+                name: SetCurrencyPayload.Validate
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/frontend/validator/validator.go:68-70"
+              - id: frontend.work-validator/ValidationErrorResponse
+                name: ValidationErrorResponse
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/frontend/validator/validator.go:73-83"
+          - id: frontend.calls
+            name: Service clients
+            subtitle: Component · calls out
+            boundary: module
+            description: |-
+              The calls to other services: 11 functions.
+              Calls: httpGetPackagingInfo, getCurrencies, getProducts, getProduct, getCart, emptyCart, insertCart, convertCurrency, getShippingQuote, getRecommendations, getAd
+              Evidence: src/frontend/packaging_info.go:50-79, src/frontend/rpc.go:30-43, src/frontend/rpc.go:45-49, src/frontend/rpc.go:51-55, src/frontend/rpc.go:57-60, src/frontend/rpc.go:62-65, src/frontend/rpc.go:67-75, src/frontend/rpc.go:77-85, src/frontend/rpc.go:87-97, src/frontend/rpc.go:99-117, and 1 more
+            children:
+              - id: frontend.calls/httpGetPackagingInfo
+                name: httpGetPackagingInfo
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/frontend/packaging_info.go:50-79"
+              - id: frontend.calls/frontendServer.getCurrencies
+                name: frontendServer.getCurrencies
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/frontend/rpc.go:30-43"
+              - id: frontend.calls/frontendServer.getProducts
+                name: frontendServer.getProducts
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/frontend/rpc.go:45-49"
+              - id: frontend.calls/frontendServer.getProduct
+                name: frontendServer.getProduct
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/frontend/rpc.go:51-55"
+              - id: frontend.calls/frontendServer.getCart
+                name: frontendServer.getCart
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/frontend/rpc.go:57-60"
+              - id: frontend.calls/frontendServer.emptyCart
+                name: frontendServer.emptyCart
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/frontend/rpc.go:62-65"
+              - id: frontend.calls/frontendServer.insertCart
+                name: frontendServer.insertCart
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/frontend/rpc.go:67-75"
+              - id: frontend.calls/frontendServer.convertCurrency
+                name: frontendServer.convertCurrency
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/frontend/rpc.go:77-85"
+              - id: frontend.calls/frontendServer.getShippingQuote
+                name: frontendServer.getShippingQuote
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/frontend/rpc.go:87-97"
+              - id: frontend.calls/frontendServer.getRecommendations
+                name: frontendServer.getRecommendations
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/frontend/rpc.go:99-117"
+              - id: frontend.calls/frontendServer.getAd
+                name: frontendServer.getAd
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/frontend/rpc.go:119-127"
+          - id: frontend.startup
+            name: Startup and config
+            subtitle: Component · starts up
+            boundary: module
+            description: |-
+              Configuration, server start and telemetry: 11 functions.
+              Evidence: src/frontend/deployment_details.go:15-20, src/frontend/deployment_details.go:22-34, src/frontend/main.go:91-172, src/frontend/main.go:173-175, src/frontend/main.go:177-192, src/frontend/main.go:194-215, src/frontend/main.go:217-223, src/frontend/main.go:225-235, src/frontend/middleware.go:85-111, src/frontend/packaging_info.go:42-44, and 1 more
+            children:
+              - id: frontend.startup/init
+                name: init
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/frontend/deployment_details.go:15-20"
+              - id: frontend.startup/initializeLogger
+                name: initializeLogger
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/frontend/deployment_details.go:22-34"
+              - id: frontend.startup/main
+                name: main
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/frontend/main.go:91-172"
+              - id: frontend.startup/initStats
+                name: initStats
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/frontend/main.go:173-175"
+              - id: frontend.startup/initTracing
+                name: initTracing
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/frontend/main.go:177-192"
+              - id: frontend.startup/initProfiling
+                name: initProfiling
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/frontend/main.go:194-215"
+              - id: frontend.startup/mustMapEnv
+                name: mustMapEnv
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/frontend/main.go:217-223"
+              - id: frontend.startup/mustConnGRPC
+                name: mustConnGRPC
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/frontend/main.go:225-235"
+              - id: frontend.startup/ensureSessionID
+                name: ensureSessionID
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/frontend/middleware.go:85-111"
+              - id: frontend.startup/init-2
+                name: init
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/frontend/packaging_info.go:42-44"
+              - id: frontend.startup/init-3
+                name: init
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/frontend/validator/validator.go:29-31"
+      - id: loadgenerator
+        name: Load generator
+        subtitle: Container · Batch job, Python Locust
+        boundary: application
+        opens: "Load generator: its parts"
+        description: |-
+          Imitates shoppers: browses, adds to cart and checks out against the frontend over HTTP.
+          Evidence: src/loadgenerator/locustfile.py:58, src/loadgenerator/Dockerfile:52
+          Made of: locustfile.py 92 lines · Dockerfile
+        children:
+          - id: loadgenerator.work
+            name: Logic
+            subtitle: Component · the work
+            boundary: module
+            description: |-
+              The code that does the work: 9 functions (locustfile.py).
+              Evidence: src/loadgenerator/locustfile.py:34-35, src/loadgenerator/locustfile.py:37-40, src/loadgenerator/locustfile.py:42-43, src/loadgenerator/locustfile.py:45-46, src/loadgenerator/locustfile.py:48-53, src/loadgenerator/locustfile.py:55-56, src/loadgenerator/locustfile.py:58-72, src/loadgenerator/locustfile.py:74-75, src/loadgenerator/locustfile.py:80-81
+            children:
+              - id: loadgenerator.work/index
+                name: index
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/loadgenerator/locustfile.py:34-35"
+              - id: loadgenerator.work/setCurrency
+                name: setCurrency
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/loadgenerator/locustfile.py:37-40"
+              - id: loadgenerator.work/browseProduct
+                name: browseProduct
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/loadgenerator/locustfile.py:42-43"
+              - id: loadgenerator.work/viewCart
+                name: viewCart
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/loadgenerator/locustfile.py:45-46"
+              - id: loadgenerator.work/addToCart
+                name: addToCart
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/loadgenerator/locustfile.py:48-53"
+              - id: loadgenerator.work/empty_cart
+                name: empty_cart
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/loadgenerator/locustfile.py:55-56"
+              - id: loadgenerator.work/checkout
+                name: checkout
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/loadgenerator/locustfile.py:58-72"
+              - id: loadgenerator.work/logout
+                name: logout
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/loadgenerator/locustfile.py:74-75"
+              - id: loadgenerator.work/UserBehavior.on_start
+                name: UserBehavior.on_start
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/loadgenerator/locustfile.py:80-81"
+      - id: paymentservice
+        name: Payment service
+        subtitle: Container · Service, Node.js
+        boundary: application
+        opens: "Payment service: its parts"
+        description: |-
+          Validates the card number and pretends to charge it; returns a transaction id. gRPC Charge.
+          Evidence: src/paymentservice/server.js:41, src/paymentservice/charge.js:61
+          Made of: server.js 106 lines · charge.js 86 lines · index.js 75 lines · logger.js 27 lines · Dockerfile
+          Facts: Calls no other service. No database.
+        children:
+          - id: paymentservice.receives
+            name: PaymentService API
+            subtitle: Component · receives
+            boundary: module
+            description: |-
+              The gRPC server: 2 operations offered.
+              Operations: Charge, Health.Check
+              Evidence: src/paymentservice/server.js:41-50, src/paymentservice/server.js:52-54
+            children:
+              - id: paymentservice.receives/HipsterShopServer.ChargeServiceHandler
+                name: HipsterShopServer.ChargeServiceHandler
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/paymentservice/server.js:41-50"
+              - id: paymentservice.receives/HipsterShopServer.CheckHandler
+                name: HipsterShopServer.CheckHandler
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/paymentservice/server.js:52-54"
+          - id: paymentservice.work
+            name: Logic
+            subtitle: Component · the work
+            boundary: module
+            description: |-
+              The code that does the work: 5 functions (charge.js).
+              Evidence: src/paymentservice/charge.js:31-34, src/paymentservice/charge.js:38-40, src/paymentservice/charge.js:44-46, src/paymentservice/charge.js:50-52, src/paymentservice/charge.js:61-86
+            children:
+              - id: paymentservice.work/CreditCardError.constructor
+                name: CreditCardError.constructor
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/paymentservice/charge.js:31-34"
+              - id: paymentservice.work/InvalidCreditCard.constructor
+                name: InvalidCreditCard.constructor
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/paymentservice/charge.js:38-40"
+              - id: paymentservice.work/UnacceptedCreditCard.constructor
+                name: UnacceptedCreditCard.constructor
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/paymentservice/charge.js:44-46"
+              - id: paymentservice.work/ExpiredCreditCard.constructor
+                name: ExpiredCreditCard.constructor
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/paymentservice/charge.js:50-52"
+              - id: paymentservice.work/charge
+                name: charge
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/paymentservice/charge.js:61-86"
+          - id: paymentservice.startup
+            name: Startup and config
+            subtitle: Component · starts up
+            boundary: module
+            description: |-
+              Configuration, server start and telemetry: 6 functions.
+              Evidence: src/paymentservice/index.js:1-75, src/paymentservice/logger.js:1-27, src/paymentservice/server.js:24-34, src/paymentservice/server.js:57-68, src/paymentservice/server.js:70-82, src/paymentservice/server.js:84-101
+            children:
+              - id: paymentservice.startup/index.js
+                name: index.js
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/paymentservice/index.js:1-75"
+              - id: paymentservice.startup/logger.js
+                name: logger.js
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/paymentservice/logger.js:1-27"
+              - id: paymentservice.startup/HipsterShopServer.constructor
+                name: HipsterShopServer.constructor
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/paymentservice/server.js:24-34"
+              - id: paymentservice.startup/HipsterShopServer.listen
+                name: HipsterShopServer.listen
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/paymentservice/server.js:57-68"
+              - id: paymentservice.startup/HipsterShopServer.loadProto
+                name: HipsterShopServer.loadProto
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/paymentservice/server.js:70-82"
+              - id: paymentservice.startup/HipsterShopServer.loadAllProtos
+                name: HipsterShopServer.loadAllProtos
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/paymentservice/server.js:84-101"
+      - id: productcatalogservice
+        name: Product catalog service
+        subtitle: Container · Service, Go
+        boundary: application
+        opens: "Product catalog service: its parts"
+        description: |-
+          Lists, gets and searches products, loaded from products.json (or AlloyDB when ALLOYDB_CLUSTER_NAME is set). gRPC.
+          Evidence: src/productcatalogservice/product_catalog.go:41, src/productcatalogservice/catalog_loader.go:47
+          Made of: server.go 217 lines · catalog_loader.go 161 lines · product_catalog.go 83 lines · genproto/ generated (hidden) · 1 test file (not read) · Dockerfile
+          Facts: Calls no other service.
+        children:
+          - id: productcatalogservice.receives
+            name: ProductCatalogService API
+            subtitle: Component · receives
+            boundary: module
+            description: |-
+              The gRPC server: 5 operations offered.
+              Operations: Health.Check, Health.Watch, ListProducts, GetProduct, SearchProducts
+              Evidence: src/productcatalogservice/product_catalog.go:33-35, src/productcatalogservice/product_catalog.go:37-39, src/productcatalogservice/product_catalog.go:41-45, src/productcatalogservice/product_catalog.go:47-58, src/productcatalogservice/product_catalog.go:60-72
+            children:
+              - id: productcatalogservice.receives/productCatalog.Check
+                name: productCatalog.Check
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/productcatalogservice/product_catalog.go:33-35"
+              - id: productcatalogservice.receives/productCatalog.Watch
+                name: productCatalog.Watch
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/productcatalogservice/product_catalog.go:37-39"
+              - id: productcatalogservice.receives/productCatalog.ListProducts
+                name: productCatalog.ListProducts
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/productcatalogservice/product_catalog.go:41-45"
+              - id: productcatalogservice.receives/productCatalog.GetProduct
+                name: productCatalog.GetProduct
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/productcatalogservice/product_catalog.go:47-58"
+              - id: productcatalogservice.receives/productCatalog.SearchProducts
+                name: productCatalog.SearchProducts
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/productcatalogservice/product_catalog.go:60-72"
+          - id: productcatalogservice.data
+            name: Data
+            subtitle: Component · keeps data
+            boundary: module
+            description: |-
+              The code that loads or stores data: 5 functions.
+              Evidence: src/productcatalogservice/catalog_loader.go:33-42, src/productcatalogservice/catalog_loader.go:44-60, src/productcatalogservice/catalog_loader.go:62-83, src/productcatalogservice/catalog_loader.go:85-161, src/productcatalogservice/product_catalog.go:74-83
+            children:
+              - id: productcatalogservice.data/loadCatalog
+                name: loadCatalog
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/productcatalogservice/catalog_loader.go:33-42"
+              - id: productcatalogservice.data/loadCatalogFromLocalFile
+                name: loadCatalogFromLocalFile
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/productcatalogservice/catalog_loader.go:44-60"
+              - id: productcatalogservice.data/getSecretPayload
+                name: getSecretPayload
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/productcatalogservice/catalog_loader.go:62-83"
+              - id: productcatalogservice.data/loadCatalogFromAlloyDB
+                name: loadCatalogFromAlloyDB
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/productcatalogservice/catalog_loader.go:85-161"
+              - id: productcatalogservice.data/productCatalog.parseCatalog
+                name: productCatalog.parseCatalog
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/productcatalogservice/product_catalog.go:74-83"
+          - id: productcatalogservice.startup
+            name: Startup and config
+            subtitle: Component · starts up
+            boundary: module
+            description: |-
+              Configuration, server start and telemetry: 8 functions (server.go).
+              Evidence: src/productcatalogservice/server.go:54-66, src/productcatalogservice/server.go:68-121, src/productcatalogservice/server.go:123-149, src/productcatalogservice/server.go:151-153, src/productcatalogservice/server.go:155-177, src/productcatalogservice/server.go:179-197, src/productcatalogservice/server.go:199-205, src/productcatalogservice/server.go:207-217
+            children:
+              - id: productcatalogservice.startup/init
+                name: init
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/productcatalogservice/server.go:54-66"
+              - id: productcatalogservice.startup/main
+                name: main
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/productcatalogservice/server.go:68-121"
+              - id: productcatalogservice.startup/run
+                name: run
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/productcatalogservice/server.go:123-149"
+              - id: productcatalogservice.startup/initStats
+                name: initStats
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/productcatalogservice/server.go:151-153"
+              - id: productcatalogservice.startup/initTracing
+                name: initTracing
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/productcatalogservice/server.go:155-177"
+              - id: productcatalogservice.startup/initProfiling
+                name: initProfiling
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/productcatalogservice/server.go:179-197"
+              - id: productcatalogservice.startup/mustMapEnv
+                name: mustMapEnv
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/productcatalogservice/server.go:199-205"
+              - id: productcatalogservice.startup/mustConnGRPC
+                name: mustConnGRPC
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/productcatalogservice/server.go:207-217"
+      - id: recommendationservice
+        name: Recommendation service
+        subtitle: Container · Service, Python
+        boundary: application
+        opens: "Recommendation service: its parts"
+        description: |-
+          Suggests other products, picked from the product catalog. gRPC ListRecommendations.
+          Evidence: src/recommendationservice/recommendation_server.py:70
+          Made of: recommendation_server.py 156 lines · logger.py 41 lines · client.py 39 lines (dev tool) · demo_pb2.py generated (hidden) · demo_pb2_grpc.py generated (hidden) · Dockerfile
+          Facts: No database.
+        children:
+          - id: recommendationservice.receives
+            name: RecommendationService API
+            subtitle: Component · receives
+            boundary: module
+            description: |-
+              The gRPC server: 3 operations offered.
+              Operations: ListRecommendations, Health.Check, Health.Watch
+              Evidence: src/recommendationservice/recommendation_server.py:70-86, src/recommendationservice/recommendation_server.py:88-90, src/recommendationservice/recommendation_server.py:92-94
+            children:
+              - id: recommendationservice.receives/RecommendationService.ListRecommendations
+                name: RecommendationService.ListRecommendations
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/recommendationservice/recommendation_server.py:70-86"
+              - id: recommendationservice.receives/RecommendationService.Check
+                name: RecommendationService.Check
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/recommendationservice/recommendation_server.py:88-90"
+              - id: recommendationservice.receives/RecommendationService.Watch
+                name: RecommendationService.Watch
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/recommendationservice/recommendation_server.py:92-94"
+          - id: recommendationservice.startup
+            name: Startup and config
+            subtitle: Component · starts up
+            boundary: module
+            description: |-
+              Configuration, server start and telemetry: 4 functions.
+              Evidence: src/recommendationservice/logger.py:24-31, src/recommendationservice/logger.py:33-41, src/recommendationservice/recommendation_server.py:43-67, src/recommendationservice/recommendation_server.py:97-156
+            children:
+              - id: recommendationservice.startup/CustomJsonFormatter.add_fields
+                name: CustomJsonFormatter.add_fields
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/recommendationservice/logger.py:24-31"
+              - id: recommendationservice.startup/getJSONLogger
+                name: getJSONLogger
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/recommendationservice/logger.py:33-41"
+              - id: recommendationservice.startup/initStackdriverProfiling
+                name: initStackdriverProfiling
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/recommendationservice/recommendation_server.py:43-67"
+              - id: recommendationservice.startup/__main__
+                name: __main__
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/recommendationservice/recommendation_server.py:97-156"
+          - id: recommendationservice.tool-client
+            name: client
+            subtitle: Dev tool · not deployed
+            boundary: module
+            style: dashed
+            description: |-
+              Not deployed: a program kept beside the service to try it by hand (client.py).
+              Evidence: src/recommendationservice/client.py:25-39
+            children:
+              - id: recommendationservice.tool-client/__main__
+                name: __main__
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/recommendationservice/client.py:25-39"
+      - id: shippingservice
+        name: Shipping service
+        subtitle: Container · Service, Go
+        boundary: application
+        opens: "Shipping service: its parts"
+        description: |-
+          Quotes a shipping cost and mocks shipping an order, returning a tracking id. gRPC GetQuote, ShipOrder.
+          Evidence: src/shippingservice/main.go:119, src/shippingservice/main.go:142
+          Made of: main.go 183 lines · quote.go 48 lines · tracker.go 47 lines · genproto/ generated (hidden) · 1 test file (not read) · Dockerfile
+          Facts: Calls no other service. No database.
+        children:
+          - id: shippingservice.receives
+            name: ShippingService API
+            subtitle: Component · receives
+            boundary: module
+            description: |-
+              The gRPC server: 4 operations offered.
+              Operations: Health.Check, Health.Watch, GetQuote, ShipOrder
+              Evidence: src/shippingservice/main.go:110-112, src/shippingservice/main.go:114-116, src/shippingservice/main.go:119-138, src/shippingservice/main.go:142-153
+            children:
+              - id: shippingservice.receives/server.Check
+                name: server.Check
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/shippingservice/main.go:110-112"
+              - id: shippingservice.receives/server.Watch
+                name: server.Watch
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/shippingservice/main.go:114-116"
+              - id: shippingservice.receives/server.GetQuote
+                name: server.GetQuote
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/shippingservice/main.go:119-138"
+              - id: shippingservice.receives/server.ShipOrder
+                name: server.ShipOrder
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/shippingservice/main.go:142-153"
+          - id: shippingservice.work
+            name: Logic
+            subtitle: Component · the work
+            boundary: module
+            description: |-
+              The code that does the work: 6 functions (quote.go, tracker.go).
+              Evidence: src/shippingservice/quote.go:29-31, src/shippingservice/quote.go:34-39, src/shippingservice/quote.go:42-48, src/shippingservice/tracker.go:23-32, src/shippingservice/tracker.go:35-37, src/shippingservice/tracker.go:40-47
+            children:
+              - id: shippingservice.work/Quote.String
+                name: Quote.String
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/shippingservice/quote.go:29-31"
+              - id: shippingservice.work/CreateQuoteFromCount
+                name: CreateQuoteFromCount
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/shippingservice/quote.go:34-39"
+              - id: shippingservice.work/CreateQuoteFromFloat
+                name: CreateQuoteFromFloat
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/shippingservice/quote.go:42-48"
+              - id: shippingservice.work/CreateTrackingId
+                name: CreateTrackingId
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/shippingservice/tracker.go:23-32"
+              - id: shippingservice.work/getRandomLetterCode
+                name: getRandomLetterCode
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/shippingservice/tracker.go:35-37"
+              - id: shippingservice.work/getRandomNumber
+                name: getRandomNumber
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/shippingservice/tracker.go:40-47"
+          - id: shippingservice.startup
+            name: Startup and config
+            subtitle: Component · starts up
+            boundary: module
+            description: |-
+              Configuration, server start and telemetry: 5 functions.
+              Evidence: src/shippingservice/main.go:42-54, src/shippingservice/main.go:56-102, src/shippingservice/main.go:155-157, src/shippingservice/main.go:159-161, src/shippingservice/main.go:163-183
+            children:
+              - id: shippingservice.startup/init
+                name: init
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/shippingservice/main.go:42-54"
+              - id: shippingservice.startup/main
+                name: main
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/shippingservice/main.go:56-102"
+              - id: shippingservice.startup/initStats
+                name: initStats
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/shippingservice/main.go:155-157"
+              - id: shippingservice.startup/initTracing
+                name: initTracing
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/shippingservice/main.go:159-161"
+              - id: shippingservice.startup/initProfiling
+                name: initProfiling
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/shippingservice/main.go:163-183"
+      - id: shoppingassistantservice
+        name: Shopping assistant service
+        subtitle: Container · Service, Python Flask
+        boundary: application
+        opens: "Shopping assistant service: its parts"
+        description: |-
+          Optional. Answers a shopper's question with Gemini and a product vector store in AlloyDB. HTTP POST /.
+          Not in sources/architecture-diagram.png.
+          Evidence: src/shoppingassistantservice/shoppingassistantservice.py:65
+          Made of: shoppingassistantservice.py 120 lines · Dockerfile
+          Facts: Calls no other service.
+        children:
+          - id: shoppingassistantservice.receives
+            name: HTTP routes
+            subtitle: Component · receives
+            boundary: module
+            description: |-
+              The HTTP routes: 1 operation offered.
+              Operations: POST /
+              Evidence: src/shoppingassistantservice/shoppingassistantservice.py:66-113
+            children:
+              - id: shoppingassistantservice.receives/talkToGemini
+                name: talkToGemini
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/shoppingassistantservice/shoppingassistantservice.py:66-113"
+              - id: shoppingassistantservice.receives.post
+                name: POST /
+                subtitle: API
+                color: "#c62828"
+                kind: member
+                description: |-
+                  Handler talkToGemini. Auth: none found.
+                  Evidence: src/shoppingassistantservice/shoppingassistantservice.py:65
+          - id: shoppingassistantservice.startup
+            name: Startup and config
+            subtitle: Component · starts up
+            boundary: module
+            description: |-
+              Configuration, server start and telemetry: 2 functions.
+              Evidence: src/shoppingassistantservice/shoppingassistantservice.py:62-115, src/shoppingassistantservice/shoppingassistantservice.py:117-120
+            children:
+              - id: shoppingassistantservice.startup/create_app
+                name: create_app
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/shoppingassistantservice/shoppingassistantservice.py:62-115"
+              - id: shoppingassistantservice.startup/__main__
+                name: __main__
+                subtitle: Function
+                kind: class
+                description: "Evidence: src/shoppingassistantservice/shoppingassistantservice.py:117-120"
+      - id: redis-cart
+        name: Redis cache
+        subtitle: Container · Cache, Redis
+        description: |-
+          Holds the carts, one value per session id. Deployed as redis:alpine beside the cart service.
+          Evidence: kubernetes-manifests/cartservice.yaml:118, kubernetes-manifests/cartservice.yaml:50
+      - id: spanner
+        name: Spanner
+        subtitle: Database · Spanner
+        description: |-
+          Spanner, named by the code that connects to it. No deployment file of this repo runs it. An alternative: reached only when SpannerCartStore is wired in instead of RedisCartStore (src/cartservice/src/Startup.cs:55).
+          Evidence: src/cartservice/src/cartstore/SpannerCartStore.cs:59
+  - id: runtime
+    name: Runtime
+    boundary: group
+    description: |-
+      How it is built and run.
+      Environment variables read (names only): AD_SERVICE_ADDR, ALLOYDB_CLUSTER_NAME, ALLOYDB_DATABASE_NAME, ALLOYDB_INSTANCE_NAME, ALLOYDB_PRIMARY_IP, ALLOYDB_SECRET_NAME, ALLOYDB_TABLE_NAME, BANNER_COLOR, BASE_URL, CART_SERVICE_ADDR, CHECKOUT_SERVICE_ADDR, COLLECTOR_SERVICE_ADDR, CURRENCY_SERVICE_ADDR, CYMBAL_BRANDING, DISABLE_PROFILER, DISABLE_STATS, DISABLE_TRACING, EMAIL_SERVICE_ADDR, ENABLE_ASSISTANT, ENABLE_PROFILER, ENABLE_SINGLE_SHARED_SESSION, ENABLE_TRACING, ENV_PLATFORM, EXTRA_LATENCY, FRONTEND_ADDR, FRONTEND_MESSAGE, GCP_PROJECT_ID, GOOGLE_API_KEY, LISTEN_ADDR, OTEL_SERVICE_NAME, PACKAGING_SERVICE_URL, PAYMENT_SERVICE_ADDR, PORT, PRODUCT_CATALOG_SERVICE_ADDR, PROJECT_ID, RATE, RECOMMENDATION_SERVICE_ADDR, REDIS_ADDR, REGION, SHIPPING_SERVICE_ADDR, and 6 more (see scan.json).
+    children:
+      - id: r.adservice
+        name: adservice
+        subtitle: Container
+        description: |-
+          Kubernetes workload, image adservice.
+          Ports: 9555.
+          Environment (names only): PORT.
+          Evidence: kubernetes-manifests/adservice.yaml:16
+      - id: r.cartservice
+        name: cartservice
+        subtitle: Container
+        description: |-
+          Kubernetes workload, image cartservice.
+          Ports: 7070.
+          Environment (names only): REDIS_ADDR.
+          Evidence: kubernetes-manifests/cartservice.yaml:16
+      - id: r.redis-cart
+        name: redis-cart
+        subtitle: Container
+        description: |-
+          Kubernetes workload, image redis:alpine.
+          Ports: 6379.
+          Evidence: kubernetes-manifests/cartservice.yaml:90
+      - id: r.checkoutservice
+        name: checkoutservice
+        subtitle: Container
+        description: |-
+          Kubernetes workload, image checkoutservice.
+          Ports: 5050.
+          Environment (names only): PORT, PRODUCT_CATALOG_SERVICE_ADDR, SHIPPING_SERVICE_ADDR, PAYMENT_SERVICE_ADDR, EMAIL_SERVICE_ADDR, CURRENCY_SERVICE_ADDR, CART_SERVICE_ADDR.
+          Evidence: kubernetes-manifests/checkoutservice.yaml:16
+      - id: r.currencyservice
+        name: currencyservice
+        subtitle: Container
+        description: |-
+          Kubernetes workload, image currencyservice.
+          Ports: 7000.
+          Environment (names only): PORT, DISABLE_PROFILER.
+          Evidence: kubernetes-manifests/currencyservice.yaml:16
+      - id: r.emailservice
+        name: emailservice
+        subtitle: Container
+        description: |-
+          Kubernetes workload, image emailservice.
+          Ports: 8080.
+          Environment (names only): PORT, DISABLE_PROFILER.
+          Evidence: kubernetes-manifests/emailservice.yaml:16
+      - id: r.frontend
+        name: frontend
+        subtitle: Container
+        description: |-
+          Kubernetes workload, image frontend.
+          Ports: 8080.
+          Environment (names only): PORT, PRODUCT_CATALOG_SERVICE_ADDR, CURRENCY_SERVICE_ADDR, CART_SERVICE_ADDR, RECOMMENDATION_SERVICE_ADDR, SHIPPING_SERVICE_ADDR, CHECKOUT_SERVICE_ADDR, AD_SERVICE_ADDR, SHOPPING_ASSISTANT_SERVICE_ADDR, ENABLE_PROFILER.
+          Evidence: kubernetes-manifests/frontend.yaml:16
+      - id: r.loadgenerator
+        name: loadgenerator
+        subtitle: Container
+        description: |-
+          Kubernetes workload, image loadgenerator.
+          Environment (names only): FRONTEND_ADDR, USERS, RATE.
+          Evidence: kubernetes-manifests/loadgenerator.yaml:15
+      - id: r.paymentservice
+        name: paymentservice
+        subtitle: Container
+        description: |-
+          Kubernetes workload, image paymentservice.
+          Ports: 50051.
+          Environment (names only): PORT, DISABLE_PROFILER.
+          Evidence: kubernetes-manifests/paymentservice.yaml:16
+      - id: r.productcatalogservice
+        name: productcatalogservice
+        subtitle: Container
+        description: |-
+          Kubernetes workload, image productcatalogservice.
+          Ports: 3550.
+          Environment (names only): PORT, DISABLE_PROFILER.
+          Evidence: kubernetes-manifests/productcatalogservice.yaml:16
+      - id: r.recommendationservice
+        name: recommendationservice
+        subtitle: Container
+        description: |-
+          Kubernetes workload, image recommendationservice.
+          Ports: 8080.
+          Environment (names only): PORT, PRODUCT_CATALOG_SERVICE_ADDR, DISABLE_PROFILER.
+          Evidence: kubernetes-manifests/recommendationservice.yaml:16
+      - id: r.shippingservice
+        name: shippingservice
+        subtitle: Container
+        description: |-
+          Kubernetes workload, image shippingservice.
+          Ports: 50051.
+          Environment (names only): PORT, DISABLE_PROFILER.
+          Evidence: kubernetes-manifests/shippingservice.yaml:16
+      - id: r.adservice-2
+        name: adservice
+        subtitle: Container
+        description: |-
+          Kubernetes workload, image us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/adservice:v0.10.7.
+          Ports: 9555.
+          Environment (names only): PORT.
+          Evidence: kustomize/base/adservice.yaml:16
+      - id: r.cartservice-2
+        name: cartservice
+        subtitle: Container
+        description: |-
+          Kubernetes workload, image us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/cartservice:v0.10.7.
+          Ports: 7070.
+          Environment (names only): REDIS_ADDR.
+          Evidence: kustomize/base/cartservice.yaml:16
+      - id: r.redis-cart-2
+        name: redis-cart
+        subtitle: Container
+        description: |-
+          Kubernetes workload, image redis:alpine.
+          Ports: 6379.
+          Evidence: kustomize/base/cartservice.yaml:90
+      - id: r.checkoutservice-2
+        name: checkoutservice
+        subtitle: Container
+        description: |-
+          Kubernetes workload, image us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/checkoutservice:v0.10.7.
+          Ports: 5050.
+          Environment (names only): PORT, PRODUCT_CATALOG_SERVICE_ADDR, SHIPPING_SERVICE_ADDR, PAYMENT_SERVICE_ADDR, EMAIL_SERVICE_ADDR, CURRENCY_SERVICE_ADDR, CART_SERVICE_ADDR.
+          Evidence: kustomize/base/checkoutservice.yaml:16
+      - id: r.currencyservice-2
+        name: currencyservice
+        subtitle: Container
+        description: |-
+          Kubernetes workload, image us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/currencyservice:v0.10.7.
+          Ports: 7000.
+          Environment (names only): PORT, DISABLE_PROFILER.
+          Evidence: kustomize/base/currencyservice.yaml:16
+      - id: r.emailservice-2
+        name: emailservice
+        subtitle: Container
+        description: |-
+          Kubernetes workload, image us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/emailservice:v0.10.7.
+          Ports: 8080.
+          Environment (names only): PORT, DISABLE_PROFILER.
+          Evidence: kustomize/base/emailservice.yaml:16
+      - id: r.frontend-2
+        name: frontend
+        subtitle: Container
+        description: |-
+          Kubernetes workload, image us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/frontend:v0.10.7.
+          Ports: 8080.
+          Environment (names only): PORT, PRODUCT_CATALOG_SERVICE_ADDR, CURRENCY_SERVICE_ADDR, CART_SERVICE_ADDR, RECOMMENDATION_SERVICE_ADDR, SHIPPING_SERVICE_ADDR, CHECKOUT_SERVICE_ADDR, AD_SERVICE_ADDR, SHOPPING_ASSISTANT_SERVICE_ADDR, ENABLE_PROFILER.
+          Evidence: kustomize/base/frontend.yaml:16
+      - id: r.loadgenerator-2
+        name: loadgenerator
+        subtitle: Container
+        description: |-
+          Kubernetes workload, image us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/loadgenerator:v0.10.7.
+          Environment (names only): FRONTEND_ADDR, USERS, RATE.
+          Evidence: kustomize/base/loadgenerator.yaml:15
+      - id: r.paymentservice-2
+        name: paymentservice
+        subtitle: Container
+        description: |-
+          Kubernetes workload, image us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/paymentservice:v0.10.7.
+          Ports: 50051.
+          Environment (names only): PORT, DISABLE_PROFILER.
+          Evidence: kustomize/base/paymentservice.yaml:16
+      - id: r.productcatalogservice-2
+        name: productcatalogservice
+        subtitle: Container
+        description: |-
+          Kubernetes workload, image us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/productcatalogservice:v0.10.7.
+          Ports: 3550.
+          Environment (names only): PORT, DISABLE_PROFILER.
+          Evidence: kustomize/base/productcatalogservice.yaml:16
+      - id: r.recommendationservice-2
+        name: recommendationservice
+        subtitle: Container
+        description: |-
+          Kubernetes workload, image us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/recommendationservice:v0.10.7.
+          Ports: 8080.
+          Environment (names only): PORT, PRODUCT_CATALOG_SERVICE_ADDR, DISABLE_PROFILER.
+          Evidence: kustomize/base/recommendationservice.yaml:16
+      - id: r.shippingservice-2
+        name: shippingservice
+        subtitle: Container
+        description: |-
+          Kubernetes workload, image us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/shippingservice:v0.10.7.
+          Ports: 50051.
+          Environment (names only): PORT, DISABLE_PROFILER.
+          Evidence: kustomize/base/shippingservice.yaml:16
+      - id: r.opentelemetrycollector
+        name: opentelemetrycollector
+        subtitle: Container
+        description: |-
+          Kubernetes workload, image otel/opentelemetry-collector-contrib:0.160.0@sha256:799dc6cf12c96192af37b5bdba804da8c10b3bc563b43cb90c3f3c58d9572ad6.
+          Evidence: kustomize/components/google-cloud-operations/otel-collector.yaml:17
+      - id: r.shoppingassistantservice
+        name: shoppingassistantservice
+        subtitle: Container
+        description: |-
+          Kubernetes workload, image shoppingassistantservice.
+          Ports: 8080.
+          Environment (names only): GOOGLE_API_KEY, ALLOYDB_CLUSTER_NAME, ALLOYDB_INSTANCE_NAME, ALLOYDB_DATABASE_NAME, ALLOYDB_TABLE_NAME, ALLOYDB_SECRET_NAME, PROJECT_ID, REGION.
+          Evidence: kustomize/components/shopping-assistant/shoppingassistantservice.yaml:16
+      - id: r.loadgenerator-3
+        name: loadgenerator
+        subtitle: Container
+        description: |-
+          Kubernetes workload.
+          Evidence: kustomize/components/without-loadgenerator/delete-loadgenerator.patch.yaml:2
+      - id: r.adservice-3
+        name: adservice
+        subtitle: Container
+        description: |-
+          Kubernetes workload, image us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/adservice:v0.10.7.
+          Ports: 9555.
+          Environment (names only): PORT.
+          Evidence: release/kubernetes-manifests.yaml:22
+      - id: r.shippingservice-3
+        name: shippingservice
+        subtitle: Container
+        description: |-
+          Kubernetes workload, image us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/shippingservice:v0.10.7.
+          Ports: 50051.
+          Environment (names only): PORT, DISABLE_PROFILER.
+          Evidence: release/kubernetes-manifests.yaml:97
+      - id: r.checkoutservice-3
+        name: checkoutservice
+        subtitle: Container
+        description: |-
+          Kubernetes workload, image us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/checkoutservice:v0.10.7.
+          Ports: 5050.
+          Environment (names only): PORT, PRODUCT_CATALOG_SERVICE_ADDR, SHIPPING_SERVICE_ADDR, PAYMENT_SERVICE_ADDR, EMAIL_SERVICE_ADDR, CURRENCY_SERVICE_ADDR, CART_SERVICE_ADDR.
+          Evidence: release/kubernetes-manifests.yaml:170
+      - id: r.currencyservice-3
+        name: currencyservice
+        subtitle: Container
+        description: |-
+          Kubernetes workload, image us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/currencyservice:v0.10.7.
+          Ports: 7000.
+          Environment (names only): PORT, DISABLE_PROFILER.
+          Evidence: release/kubernetes-manifests.yaml:252
+      - id: r.emailservice-3
+        name: emailservice
+        subtitle: Container
+        description: |-
+          Kubernetes workload, image us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/emailservice:v0.10.7.
+          Ports: 8080.
+          Environment (names only): PORT, DISABLE_PROFILER.
+          Evidence: release/kubernetes-manifests.yaml:326
+      - id: r.productcatalogservice-3
+        name: productcatalogservice
+        subtitle: Container
+        description: |-
+          Kubernetes workload, image us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/productcatalogservice:v0.10.7.
+          Ports: 3550.
+          Environment (names only): PORT, DISABLE_PROFILER.
+          Evidence: release/kubernetes-manifests.yaml:401
+      - id: r.frontend-3
+        name: frontend
+        subtitle: Container
+        description: |-
+          Kubernetes workload, image us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/frontend:v0.10.7.
+          Ports: 8080.
+          Environment (names only): PORT, PRODUCT_CATALOG_SERVICE_ADDR, CURRENCY_SERVICE_ADDR, CART_SERVICE_ADDR, RECOMMENDATION_SERVICE_ADDR, SHIPPING_SERVICE_ADDR, CHECKOUT_SERVICE_ADDR, AD_SERVICE_ADDR, SHOPPING_ASSISTANT_SERVICE_ADDR, ENABLE_PROFILER.
+          Evidence: release/kubernetes-manifests.yaml:474
+      - id: r.recommendationservice-3
+        name: recommendationservice
+        subtitle: Container
+        description: |-
+          Kubernetes workload, image us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/recommendationservice:v0.10.7.
+          Ports: 8080.
+          Environment (names only): PORT, PRODUCT_CATALOG_SERVICE_ADDR, DISABLE_PROFILER.
+          Evidence: release/kubernetes-manifests.yaml:602
+      - id: r.loadgenerator-4
+        name: loadgenerator
+        subtitle: Container
+        description: |-
+          Kubernetes workload, image us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/loadgenerator:v0.10.7.
+          Environment (names only): FRONTEND_ADDR, USERS, RATE.
+          Evidence: release/kubernetes-manifests.yaml:679
+      - id: r.cartservice-3
+        name: cartservice
+        subtitle: Container
+        description: |-
+          Kubernetes workload, image us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/cartservice:v0.10.7.
+          Ports: 7070.
+          Environment (names only): REDIS_ADDR.
+          Evidence: release/kubernetes-manifests.yaml:766
+      - id: r.redis-cart-3
+        name: redis-cart
+        subtitle: Container
+        description: |-
+          Kubernetes workload, image redis:alpine.
+          Ports: 6379.
+          Evidence: release/kubernetes-manifests.yaml:840
+      - id: r.paymentservice-3
+        name: paymentservice
+        subtitle: Container
+        description: |-
+          Kubernetes workload, image us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/paymentservice:v0.10.7.
+          Ports: 50051.
+          Environment (names only): PORT, DISABLE_PROFILER.
+          Evidence: release/kubernetes-manifests.yaml:909
+      - id: r.adservice-dockerfile
+        name: adservice (Dockerfile)
+        subtitle: Container
+        description: |-
+          Dockerfile, image eclipse-temurin:25.0.4_7-jre-alpine@sha256:3137541deb3cac6626b5d9a4a2187bc0d6a34312f858bd2c67dd01e732e6b682.
+          Ports: 9555.
+          Evidence: src/adservice/Dockerfile:18
+      - id: r.cartservice-dockerfile
+        name: cartservice (Dockerfile)
+        subtitle: Container
+        description: |-
+          Dockerfile, image mcr.microsoft.com/dotnet/runtime-deps:10.0.0-noble-chiseled@sha256:b857c8cb8d929183cfe4c6dd9994abba92a2639dd2dbaf06005379f815991604.
+          Ports: 7070.
+          Evidence: src/cartservice/src/Dockerfile:19
+      - id: r.cartservice-dockerfile.debug
+        name: cartservice (Dockerfile.debug)
+        subtitle: Container
+        description: |-
+          Dockerfile, image mcr.microsoft.com/dotnet/aspnet:10.0@sha256:7644f992230d35cf230017189d4038c0ae0f7388b13f4f7ae1900a155bafb597.
+          Evidence: src/cartservice/src/Dockerfile.debug:15
+      - id: r.checkoutservice-dockerfile
+        name: checkoutservice (Dockerfile)
+        subtitle: Container
+        description: |-
+          Dockerfile, image gcr.io/distroless/static.
+          Ports: 5050.
+          Evidence: src/checkoutservice/Dockerfile:18
+      - id: r.grpc-currency-service-dockerfile
+        name: grpc-currency-service (Dockerfile)
+        subtitle: Container
+        description: |-
+          Dockerfile, image alpine:3.24.1@sha256:28bd5fe8b56d1bd048e5babf5b10710ebe0bae67db86916198a6eec434943f8b.
+          Ports: 7000.
+          Evidence: src/currencyservice/Dockerfile:18
+      - id: r.emailservice-dockerfile
+        name: emailservice (Dockerfile)
+        subtitle: Container
+        description: |-
+          Dockerfile, image base.
+          Ports: 8080.
+          Evidence: src/emailservice/Dockerfile:18
+      - id: r.frontend-dockerfile
+        name: frontend (Dockerfile)
+        subtitle: Container
+        description: |-
+          Dockerfile, image gcr.io/distroless/static.
+          Ports: 8080.
+          Evidence: src/frontend/Dockerfile:18
+      - id: r.loadgenerator-dockerfile
+        name: loadgenerator (Dockerfile)
+        subtitle: Container
+        description: |-
+          Dockerfile, image base.
+          Evidence: src/loadgenerator/Dockerfile:18
+      - id: r.paymentservice-dockerfile
+        name: paymentservice (Dockerfile)
+        subtitle: Container
+        description: |-
+          Dockerfile, image alpine:3.24.1@sha256:28bd5fe8b56d1bd048e5babf5b10710ebe0bae67db86916198a6eec434943f8b.
+          Ports: 50051.
+          Evidence: src/paymentservice/Dockerfile:18
+      - id: r.productcatalogservice-dockerfile
+        name: productcatalogservice (Dockerfile)
+        subtitle: Container
+        description: |-
+          Dockerfile, image gcr.io/distroless/static.
+          Ports: 3550.
+          Evidence: src/productcatalogservice/Dockerfile:18
+      - id: r.recommendationservice-dockerfile
+        name: recommendationservice (Dockerfile)
+        subtitle: Container
+        description: |-
+          Dockerfile, image base.
+          Ports: 8080.
+          Evidence: src/recommendationservice/Dockerfile:18
+      - id: r.shippingservice-dockerfile
+        name: shippingservice (Dockerfile)
+        subtitle: Container
+        description: |-
+          Dockerfile, image gcr.io/distroless/static.
+          Ports: 50051.
+          Evidence: src/shippingservice/Dockerfile:18
+      - id: r.shoppingassistantservice-dockerfile
+        name: shoppingassistantservice (Dockerfile)
+        subtitle: Container
+        description: |-
+          Dockerfile, image base.
+          Ports: 8080.
+          Evidence: src/shoppingassistantservice/Dockerfile:18
+      - id: iac
+        name: Terraform
+        subtitle: Infrastructure as code
+        description: |-
+          12 resources declared.
+          Evidence: terraform/main.tf:40
+      - id: cloud.google-container-cluster.my-cluster
+        name: google_container_cluster.my_cluster
+        subtitle: Cloud resource
+        description: "Evidence: terraform/main.tf:40"
+      - id: cloud.google-container-cluster.prs-gke-cluster
+        name: google_container_cluster.prs_gke_cluster
+        subtitle: Cloud resource
+        description: "Evidence: .github/terraform/main.tf:98"
+      - id: cloud.google-project-iam-member.gke-clusters-service-account
+        name: google_project_iam_member.gke_clusters_service_account_role_logging_writer
+        subtitle: Cloud resource
+        description: "Evidence: .github/terraform/main.tf:77"
+      - id: cloud.google-project-iam-member.gke-clusters-service-account-2
+        name: google_project_iam_member.gke_clusters_service_account_role_metric_writer
+        subtitle: Cloud resource
+        description: "Evidence: .github/terraform/main.tf:70"
+      - id: cloud.google-project-iam-member.gke-clusters-service-account-3
+        name: google_project_iam_member.gke_clusters_service_account_role_monitoring_viewer
+        subtitle: Cloud resource
+        description: "Evidence: .github/terraform/main.tf:84"
+      - id: cloud.google-project-iam-member.gke-clusters-service-account-4
+        name: google_project_iam_member.gke_clusters_service_account_role_stackdriver_writer
+        subtitle: Cloud resource
+        description: "Evidence: .github/terraform/main.tf:91"
+      - id: cloud.google-redis-instance.redis-cart
+        name: google_redis_instance.redis-cart
+        subtitle: Cloud resource
+        description: "Evidence: terraform/memorystore.tf:16"
+      - id: cloud.google-service-account.gke-clusters-service-account
+        name: google_service_account.gke_clusters_service_account
+        subtitle: Cloud resource
+        description: "Evidence: .github/terraform/main.tf:61"
+      - id: cloud.google-storage-bucket.terraform-state-storage-bucket
+        name: google_storage_bucket.terraform_state_storage_bucket
+        subtitle: Cloud resource
+        description: "Evidence: .github/terraform/main.tf:47"
+      - id: cloud.null-resource.apply-deployment
+        name: null_resource.apply_deployment
+        subtitle: Cloud resource
+        description: "Evidence: terraform/main.tf:76"
+      - id: cloud.null-resource.kustomization-update
+        name: null_resource.kustomization-update
+        subtitle: Cloud resource
+        description: "Evidence: terraform/memorystore.tf:34"
+      - id: cloud.null-resource.wait-conditions
+        name: null_resource.wait_conditions
+        subtitle: Cloud resource
+        description: "Evidence: terraform/main.tf:88"
+  - id: clients
+    name: API clients
+    subtitle: Person
+    description: |-
+      Drafted by the scan for the HTTP endpoints it found. Their callers are the customer's browser and the load generator.
+      Evidence: src/frontend/main.go:150
+  - id: findings
+    name: Findings
+    boundary: group
+    description: Things worth a reviewer’s look, derived from the facts. Each one still needs a human verdict.
+    children:
+      - id: f.1-no-auth
+        name: "No auth found: src"
+        subtitle: Finding
+        color: "#c62828"
+        description: |-
+          1 endpoint with no auth found: GET /.
+          Evidence: src/cartservice/src/Startup.cs:77
+      - id: f.2-no-auth
+        name: "No auth found: frontend"
+        subtitle: Finding
+        color: "#c62828"
+        description: |-
+          13 endpoints with no auth found: GET /, GET /product/{id}, GET /cart, POST /cart, POST /cart/empty, POST /setCurrency, ….
+          Evidence: src/frontend/main.go:150
+      - id: f.3-no-auth
+        name: "No auth found: shoppingassistantservice"
+        subtitle: Finding
+        color: "#c62828"
+        description: |-
+          1 endpoint with no auth found: POST /.
+          Evidence: src/shoppingassistantservice/shoppingassistantservice.py:65
+  - id: customer
+    name: Customer
+    subtitle: Person
+    verify: the user is named in docs/product-requirements.md, not in the code
+    description: |-
+      Shops in a web browser: picks an item, adds it to the cart, checks out.
+      Evidence: docs/product-requirements.md#2-preserve-the-simplicity-of-demos
+  - id: gemini
+    name: Gemini
+    subtitle: External · SaaS, Google
+    description: |-
+      The model the shopping assistant asks (gemini-1.5-flash).
+      Evidence: src/shoppingassistantservice/shoppingassistantservice.py:72
+  - id: alloydb
+    name: AlloyDB
+    subtitle: External · Database, Google Cloud
+    description: |-
+      Optional. The shopping assistant's product vector store; also an optional store for the catalog and the carts.
+      Evidence: src/shoppingassistantservice/shoppingassistantservice.py:41, src/productcatalogservice/catalog_loader.go:85
+  - id: secret-manager
+    name: Secret Manager
+    subtitle: External · Secret store, Google Cloud
+    description: |-
+      Holds the AlloyDB password, named by the `ALLOYDB_SECRET_NAME` variable.
+      Evidence: src/shoppingassistantservice/shoppingassistantservice.py:35
+perspectives:
+  - name: Context
+    level: context
+    notes: |
+      Online Boutique as one box: who uses it and what it needs outside itself.
+      **Facts from:** the code; the customer is from docs/product-requirements.md. The three Google services are only used by the optional shopping assistant.
+      Expand the box to see its services; its link opens Containers.
+    shows: online-boutique
+    relations:
+      - from: customer
+        to: online-boutique
+        label: Shops · browser, HTML pages
+        confidence: inferred
+        description: "To verify: the user is not in the code. Evidence: src/frontend/main.go:150, docs/product-requirements.md#2-preserve-the-simplicity-of-demos"
+      - from: online-boutique
+        to: gemini
+        label: Asks the model · HTTPS
+        confidence: extracted
+        description: "Shopping assistant only. Evidence: src/shoppingassistantservice/shoppingassistantservice.py:72"
+      - from: online-boutique
+        to: alloydb
+        label: Read · product vectors
+        confidence: extracted
+        description: "Shopping assistant only. Evidence: src/shoppingassistantservice/shoppingassistantservice.py:41"
+      - from: online-boutique
+        to: secret-manager
+        label: Read · database password
+        confidence: extracted
+        description: "Evidence: src/shoppingassistantservice/shoppingassistantservice.py:38"
+  - name: Containers
+    level: containers
+    notes: |
+      The services that run, the cart store, and who calls whom. All calls between services are gRPC except the two marked HTTP.
+      **Facts from:** the code, each arrow citing the calling line. The scan drafted the services and the gRPC arrows; the customer and the HTTP arrows were added by hand.
+      **Checked against** sources/architecture-diagram.png: every arrow in the picture is in the code. The picture does not show the shopping assistant.
+    shows: adservice, cartservice, checkoutservice, currencyservice, emailservice, frontend, loadgenerator, paymentservice, productcatalogservice, recommendationservice, shippingservice, shoppingassistantservice, redis-cart, alloydb, spanner
+    relations:
+      - from: frontend
+        to: adservice
+        label: gRPC · GetAds
+        description: "Evidence: src/frontend/rpc.go:123"
+        confidence: extracted
+      - from: checkoutservice
+        to: cartservice
+        label: gRPC · GetCart, EmptyCart
+        description: "Evidence: src/checkoutservice/main.go:325, src/checkoutservice/main.go:333"
+        confidence: extracted
+      - from: frontend
+        to: cartservice
+        label: gRPC · GetCart, EmptyCart, AddItem
+        description: "Evidence: src/frontend/rpc.go:58, src/frontend/rpc.go:63, src/frontend/rpc.go:68"
+        confidence: extracted
+      - from: frontend
+        to: checkoutservice
+        label: gRPC · PlaceOrder
+        description: "Evidence: src/frontend/handlers.go:354"
+        confidence: extracted
+      - from: checkoutservice
+        to: currencyservice
+        label: gRPC · Convert
+        description: "Evidence: src/checkoutservice/main.go:360"
+        confidence: extracted
+      - from: frontend
+        to: currencyservice
+        label: gRPC · GetSupportedCurrencies, Convert
+        description: "Evidence: src/frontend/rpc.go:31, src/frontend/rpc.go:81"
+        confidence: extracted
+      - from: checkoutservice
+        to: emailservice
+        label: gRPC · SendOrderConfirmation
+        description: "Evidence: src/checkoutservice/main.go:380"
+        confidence: extracted
+      - from: checkoutservice
+        to: paymentservice
+        label: gRPC · Charge
+        description: "Evidence: src/checkoutservice/main.go:370"
+        confidence: extracted
+      - from: checkoutservice
+        to: productcatalogservice
+        label: gRPC · GetProduct
+        description: "Evidence: src/checkoutservice/main.go:344"
+        confidence: extracted
+      - from: frontend
+        to: productcatalogservice
+        label: gRPC · ListProducts, GetProduct
+        description: "Evidence: src/frontend/rpc.go:46, src/frontend/rpc.go:52"
+        confidence: extracted
+      - from: recommendationservice
+        to: productcatalogservice
+        label: gRPC · ListProducts
+        description: "Evidence: src/recommendationservice/recommendation_server.py:73"
+        confidence: extracted
+      - from: frontend
+        to: recommendationservice
+        label: gRPC · ListRecommendations
+        description: "Evidence: src/frontend/rpc.go:100"
+        confidence: extracted
+      - from: checkoutservice
+        to: shippingservice
+        label: gRPC · GetQuote, ShipOrder
+        description: "Evidence: src/checkoutservice/main.go:314, src/checkoutservice/main.go:387"
+        confidence: extracted
+      - from: frontend
+        to: shippingservice
+        label: gRPC · GetQuote
+        description: "Evidence: src/frontend/rpc.go:88"
+        confidence: extracted
+      - from: cartservice
+        to: redis-cart
+        label: reads, writes
+        description: "Evidence: src/cartservice/src/Startup.cs:36"
+        confidence: extracted
+      - from: cartservice
+        to: alloydb
+        label: alternative
+        confidence: inferred
+        description: |-
+          Used when AlloyDBCartStore is wired in instead of RedisCartStore (src/cartservice/src/Startup.cs:55).
+          Evidence: src/cartservice/src/cartstore/AlloyDBCartStore.cs:67
+      - from: productcatalogservice
+        to: alloydb
+        label: reads, writes
+        description: "Evidence: src/productcatalogservice/catalog_loader.go:114"
+        confidence: extracted
+      - from: shoppingassistantservice
+        to: alloydb
+        label: reads, writes
+        description: "Evidence: src/shoppingassistantservice/shoppingassistantservice.py:41"
+        confidence: extracted
+      - from: cartservice
+        to: spanner
+        label: alternative
+        confidence: inferred
+        description: |-
+          Used when SpannerCartStore is wired in instead of RedisCartStore (src/cartservice/src/Startup.cs:55).
+          Evidence: src/cartservice/src/cartstore/SpannerCartStore.cs:59
+      - from: customer
+        to: frontend
+        label: HTTP · HTML pages
+        confidence: inferred
+        description: "To verify: the user is not in the code. Evidence: src/frontend/main.go:150"
+      - from: loadgenerator
+        to: frontend
+        label: HTTP
+        confidence: extracted
+        description: "Evidence: src/loadgenerator/locustfile.py:35, src/loadgenerator/Dockerfile:52"
+      - from: frontend
+        to: shoppingassistantservice
+        label: HTTP · POST /
+        confidence: extracted
+        description: "Not in sources/architecture-diagram.png. Evidence: src/frontend/handlers.go:465"
+  - name: "Ad service: its parts"
+    level: components
+    scope: Ad service
+    notes: "The parts of Ad service by what they do: receives requests, does the work, calls out, keeps data, starts up; dev tools are marked not deployed. Each part cites the lines of its functions; turn on Classes to see them. Ad service is drawn open inside the whole system: the other containers stay closed around it, those it does not talk to faded, and each line lands on the part that handles or makes the call. Calls no other service. No database. Drafted by `npm run scan` from the handlers, clients, stores and start-up code it found; the names and sentences of the parts are for a person or an agent to improve (curation.yaml)."
+    shows: adservice.receives, adservice.work, adservice.data, adservice.startup, adservice.tool-adserviceclient, cartservice, checkoutservice, currencyservice, emailservice, frontend, loadgenerator, paymentservice, productcatalogservice, recommendationservice, shippingservice, shoppingassistantservice, redis-cart, alloydb, spanner
+    relations:
+      - from: adservice.receives
+        to: adservice.work
+        description: "Evidence: src/adservice/src/main/java/hipstershop/AdService.java:95"
+        confidence: extracted
+      - from: adservice.startup
+        to: adservice.work
+        description: "Evidence: src/adservice/src/main/java/hipstershop/AdService.java:234"
+        confidence: extracted
+      - from: frontend
+        to: adservice.receives
+        label: GetAds
+        description: "Evidence: src/frontend/rpc.go:123"
+        confidence: extracted
+  - name: "Cart service: its parts"
+    level: components
+    scope: Cart service
+    notes: "The parts of Cart service by what they do: receives requests, does the work, calls out, keeps data, starts up; dev tools are marked not deployed. Each part cites the lines of its functions; turn on Classes to see them. Cart service is drawn open inside the whole system: the other containers stay closed around it, those it does not talk to faded, and each line lands on the part that handles or makes the call. Calls no other service. Drafted by `npm run scan` from the handlers, clients, stores and start-up code it found; the names and sentences of the parts are for a person or an agent to improve (curation.yaml)."
+    shows: cartservice.receives, cartservice.data, cartservice.startup, adservice, checkoutservice, currencyservice, emailservice, frontend, loadgenerator, paymentservice, productcatalogservice, recommendationservice, shippingservice, shoppingassistantservice, redis-cart, alloydb, spanner
+    relations:
+      - from: cartservice.receives
+        to: cartservice.data
+        description: "Evidence: src/cartservice/src/services/CartService.cs:36"
+        confidence: extracted
+      - from: cartservice.data
+        to: redis-cart
+        label: reads, writes
+        description: "Evidence: src/cartservice/src/Startup.cs:36"
+        confidence: extracted
+      - from: cartservice.data
+        to: alloydb
+        label: alternative
+        description: "Evidence: src/cartservice/src/cartstore/AlloyDBCartStore.cs:67"
+        confidence: inferred
+      - from: cartservice.data
+        to: spanner
+        label: alternative
+        description: "Evidence: src/cartservice/src/cartstore/SpannerCartStore.cs:59"
+        confidence: inferred
+      - from: checkoutservice
+        to: cartservice.receives
+        label: GetCart · EmptyCart
+        description: "Evidence: src/checkoutservice/main.go:325, src/checkoutservice/main.go:333"
+        confidence: extracted
+      - from: frontend
+        to: cartservice.receives
+        label: GetCart · EmptyCart · AddItem
+        description: "Evidence: src/frontend/rpc.go:58, src/frontend/rpc.go:63, src/frontend/rpc.go:68"
+        confidence: extracted
+  - name: "Checkout service: its parts"
+    level: components
+    scope: Checkout service
+    notes: "The parts of Checkout service by what they do: receives requests, does the work, calls out, keeps data, starts up; dev tools are marked not deployed. Each part cites the lines of its functions; turn on Classes to see them. Checkout service is drawn open inside the whole system: the other containers stay closed around it, those it does not talk to faded, and each line lands on the part that handles or makes the call. No database. Drafted by `npm run scan` from the handlers, clients, stores and start-up code it found; the names and sentences of the parts are for a person or an agent to improve (curation.yaml)."
+    shows: checkoutservice.receives, checkoutservice.work, checkoutservice.work-money, checkoutservice.calls, checkoutservice.startup, adservice, cartservice, currencyservice, emailservice, frontend, loadgenerator, paymentservice, productcatalogservice, recommendationservice, shippingservice, shoppingassistantservice, redis-cart, alloydb, spanner
+    relations:
+      - from: checkoutservice.receives
+        to: checkoutservice.work
+        description: "Evidence: src/checkoutservice/main.go:238"
+        confidence: extracted
+      - from: checkoutservice.receives
+        to: checkoutservice.work-money
+        description: "Evidence: src/checkoutservice/main.go:246"
+        confidence: extracted
+      - from: checkoutservice.receives
+        to: checkoutservice.calls
+        description: "Evidence: src/checkoutservice/main.go:252"
+        confidence: extracted
+      - from: checkoutservice.work
+        to: checkoutservice.calls
+        description: "Evidence: src/checkoutservice/main.go:290"
+        confidence: extracted
+      - from: checkoutservice.calls
+        to: cartservice
+        label: GetCart · EmptyCart
+        description: "Evidence: src/checkoutservice/main.go:325, src/checkoutservice/main.go:333"
+        confidence: extracted
+      - from: frontend
+        to: checkoutservice.receives
+        label: PlaceOrder
+        description: "Evidence: src/frontend/handlers.go:354"
+        confidence: extracted
+      - from: checkoutservice.calls
+        to: currencyservice
+        label: Convert
+        description: "Evidence: src/checkoutservice/main.go:360"
+        confidence: extracted
+      - from: checkoutservice.calls
+        to: emailservice
+        label: SendOrderConfirmation
+        description: "Evidence: src/checkoutservice/main.go:380"
+        confidence: extracted
+      - from: checkoutservice.calls
+        to: paymentservice
+        label: Charge
+        description: "Evidence: src/checkoutservice/main.go:370"
+        confidence: extracted
+      - from: checkoutservice.calls
+        to: productcatalogservice
+        label: GetProduct
+        description: "Evidence: src/checkoutservice/main.go:344"
+        confidence: extracted
+      - from: checkoutservice.calls
+        to: shippingservice
+        label: GetQuote · ShipOrder
+        description: "Evidence: src/checkoutservice/main.go:314, src/checkoutservice/main.go:387"
+        confidence: extracted
+  - name: "Currency service: its parts"
+    level: components
+    scope: Currency service
+    notes: "The parts of Currency service by what they do: receives requests, does the work, calls out, keeps data, starts up; dev tools are marked not deployed. Each part cites the lines of its functions; turn on Classes to see them. Currency service is drawn open inside the whole system: the other containers stay closed around it, those it does not talk to faded, and each line lands on the part that handles or makes the call. Calls no other service. No database. Drafted by `npm run scan` from the handlers, clients, stores and start-up code it found; the names and sentences of the parts are for a person or an agent to improve (curation.yaml)."
+    shows: currencyservice.receives, currencyservice.work, currencyservice.data, currencyservice.startup, currencyservice.tool-client, adservice, cartservice, checkoutservice, emailservice, frontend, loadgenerator, paymentservice, productcatalogservice, recommendationservice, shippingservice, shoppingassistantservice, redis-cart, alloydb, spanner
+    relations:
+      - from: currencyservice.receives
+        to: currencyservice.data
+        description: "Evidence: src/currencyservice/server.js:130"
+        confidence: extracted
+      - from: currencyservice.receives
+        to: currencyservice.work
+        description: "Evidence: src/currencyservice/server.js:145"
+        confidence: extracted
+      - from: checkoutservice
+        to: currencyservice.receives
+        label: Convert
+        description: "Evidence: src/checkoutservice/main.go:360"
+        confidence: extracted
+      - from: frontend
+        to: currencyservice.receives
+        label: GetSupportedCurrencies · Convert
+        description: "Evidence: src/frontend/rpc.go:31, src/frontend/rpc.go:81"
+        confidence: extracted
+  - name: "Email service: its parts"
+    level: components
+    scope: Email service
+    notes: "The parts of Email service by what they do: receives requests, does the work, calls out, keeps data, starts up; dev tools are marked not deployed. Each part cites the lines of its functions; turn on Classes to see them. Email service is drawn open inside the whole system: the other containers stay closed around it, those it does not talk to faded, and each line lands on the part that handles or makes the call. Calls no other service. No database. Drafted by `npm run scan` from the handlers, clients, stores and start-up code it found; the names and sentences of the parts are for a person or an agent to improve (curation.yaml)."
+    shows: emailservice.receives, emailservice.work, emailservice.startup, emailservice.tool-email-client, adservice, cartservice, checkoutservice, currencyservice, frontend, loadgenerator, paymentservice, productcatalogservice, recommendationservice, shippingservice, shoppingassistantservice, redis-cart, alloydb, spanner
+    relations:
+      - from: emailservice.receives
+        to: emailservice.work
+        description: "Evidence: src/emailservice/email_server.py:99"
+        confidence: extracted
+      - from: checkoutservice
+        to: emailservice.receives
+        label: SendOrderConfirmation
+        description: "Evidence: src/checkoutservice/main.go:380"
+        confidence: extracted
+  - name: "Frontend: its parts"
+    level: components
+    scope: Frontend
+    notes: "The parts of Frontend by what they do: receives requests, does the work, calls out, keeps data, starts up; dev tools are marked not deployed. Each part cites the lines of its functions; turn on Classes to see them. Frontend is drawn open inside the whole system: the other containers stay closed around it, those it does not talk to faded, and each line lands on the part that handles or makes the call. No database. Drafted by `npm run scan` from the handlers, clients, stores and start-up code it found; the names and sentences of the parts are for a person or an agent to improve (curation.yaml)."
+    shows: frontend.receives, frontend.work, frontend.work-money, frontend.work-validator, frontend.calls, frontend.startup, adservice, cartservice, checkoutservice, currencyservice, emailservice, loadgenerator, paymentservice, productcatalogservice, recommendationservice, shippingservice, shoppingassistantservice, redis-cart, alloydb, spanner
+    relations:
+      - from: frontend.receives
+        to: frontend.work
+        description: "Evidence: src/frontend/handlers.go:61"
+        confidence: extracted
+      - from: frontend.receives
+        to: frontend.calls
+        description: "Evidence: src/frontend/handlers.go:62"
+        confidence: extracted
+      - from: frontend.receives
+        to: frontend.work-validator
+        description: "Evidence: src/frontend/handlers.go:219"
+        confidence: extracted
+      - from: frontend.receives
+        to: frontend.work-money
+        description: "Evidence: src/frontend/handlers.go:296"
+        confidence: extracted
+      - from: frontend.work
+        to: frontend.calls
+        description: "Evidence: src/frontend/handlers.go:528"
+        confidence: extracted
+      - from: frontend.startup
+        to: frontend.work
+        description: "Evidence: src/frontend/deployment_details.go:19"
+        confidence: extracted
+      - from: frontend.calls
+        to: adservice
+        label: GetAds
+        description: "Evidence: src/frontend/rpc.go:123"
+        confidence: extracted
+      - from: frontend.calls
+        to: cartservice
+        label: GetCart · EmptyCart · AddItem
+        description: "Evidence: src/frontend/rpc.go:58, src/frontend/rpc.go:63, src/frontend/rpc.go:68"
+        confidence: extracted
+      - from: frontend.receives
+        to: checkoutservice
+        label: PlaceOrder
+        description: "Evidence: src/frontend/handlers.go:354"
+        confidence: extracted
+      - from: frontend.calls
+        to: currencyservice
+        label: GetSupportedCurrencies · Convert
+        description: "Evidence: src/frontend/rpc.go:31, src/frontend/rpc.go:81"
+        confidence: extracted
+      - from: frontend.calls
+        to: productcatalogservice
+        label: ListProducts · GetProduct
+        description: "Evidence: src/frontend/rpc.go:46, src/frontend/rpc.go:52"
+        confidence: extracted
+      - from: frontend.calls
+        to: recommendationservice
+        label: ListRecommendations
+        description: "Evidence: src/frontend/rpc.go:100"
+        confidence: extracted
+      - from: frontend.calls
+        to: shippingservice
+        label: GetQuote
+        description: "Evidence: src/frontend/rpc.go:88"
+        confidence: extracted
+      - from: customer
+        to: frontend.receives
+        label: HTTP · HTML pages
+        confidence: inferred
+        description: "To verify: the user is not in the code. Evidence: src/frontend/main.go:150"
+      - from: loadgenerator
+        to: frontend.receives
+        label: HTTP
+        confidence: extracted
+        description: "Evidence: src/loadgenerator/locustfile.py:35, src/loadgenerator/Dockerfile:52"
+      - from: frontend
+        to: shoppingassistantservice
+        label: HTTP · POST /
+        confidence: extracted
+        description: "Not in sources/architecture-diagram.png. Evidence: src/frontend/handlers.go:465"
+  - name: "Load generator: its parts"
+    level: components
+    scope: Load generator
+    notes: "The parts of Load generator by what they do: receives requests, does the work, calls out, keeps data, starts up; dev tools are marked not deployed. Each part cites the lines of its functions; turn on Classes to see them. Load generator is drawn open inside the whole system: the other containers stay closed around it, those it does not talk to faded, and each line lands on the part that handles or makes the call. Drafted by `npm run scan` from the handlers, clients, stores and start-up code it found; the names and sentences of the parts are for a person or an agent to improve (curation.yaml)."
+    shows: loadgenerator.work, adservice, cartservice, checkoutservice, currencyservice, emailservice, frontend, paymentservice, productcatalogservice, recommendationservice, shippingservice, shoppingassistantservice, redis-cart, alloydb, spanner
+    relations:
+      - from: loadgenerator
+        to: frontend
+        label: HTTP
+        confidence: extracted
+        description: "Evidence: src/loadgenerator/locustfile.py:35, src/loadgenerator/Dockerfile:52"
+  - name: "Payment service: its parts"
+    level: components
+    scope: Payment service
+    notes: "The parts of Payment service by what they do: receives requests, does the work, calls out, keeps data, starts up; dev tools are marked not deployed. Each part cites the lines of its functions; turn on Classes to see them. Payment service is drawn open inside the whole system: the other containers stay closed around it, those it does not talk to faded, and each line lands on the part that handles or makes the call. Calls no other service. No database. Drafted by `npm run scan` from the handlers, clients, stores and start-up code it found; the names and sentences of the parts are for a person or an agent to improve (curation.yaml)."
+    shows: paymentservice.receives, paymentservice.work, paymentservice.startup, adservice, cartservice, checkoutservice, currencyservice, emailservice, frontend, loadgenerator, productcatalogservice, recommendationservice, shippingservice, shoppingassistantservice, redis-cart, alloydb, spanner
+    relations:
+      - from: paymentservice.receives
+        to: paymentservice.work
+        description: "Evidence: src/paymentservice/server.js:44"
+        confidence: extracted
+      - from: checkoutservice
+        to: paymentservice.receives
+        label: Charge
+        description: "Evidence: src/checkoutservice/main.go:370"
+        confidence: extracted
+  - name: "Product catalog service: its parts"
+    level: components
+    scope: Product catalog service
+    notes: "The parts of Product catalog service by what they do: receives requests, does the work, calls out, keeps data, starts up; dev tools are marked not deployed. Each part cites the lines of its functions; turn on Classes to see them. Product catalog service is drawn open inside the whole system: the other containers stay closed around it, those it does not talk to faded, and each line lands on the part that handles or makes the call. Calls no other service. Drafted by `npm run scan` from the handlers, clients, stores and start-up code it found; the names and sentences of the parts are for a person or an agent to improve (curation.yaml)."
+    shows: productcatalogservice.receives, productcatalogservice.data, productcatalogservice.startup, adservice, cartservice, checkoutservice, currencyservice, emailservice, frontend, loadgenerator, paymentservice, recommendationservice, shippingservice, shoppingassistantservice, redis-cart, alloydb, spanner
+    relations:
+      - from: productcatalogservice.receives
+        to: productcatalogservice.data
+        description: "Evidence: src/productcatalogservice/product_catalog.go:44"
+        confidence: extracted
+      - from: productcatalogservice.startup
+        to: productcatalogservice.data
+        description: "Evidence: src/productcatalogservice/server.go:138"
+        confidence: extracted
+      - from: productcatalogservice.data
+        to: alloydb
+        label: reads, writes
+        description: "Evidence: src/productcatalogservice/catalog_loader.go:114"
+        confidence: extracted
+      - from: checkoutservice
+        to: productcatalogservice.receives
+        label: GetProduct
+        description: "Evidence: src/checkoutservice/main.go:344"
+        confidence: extracted
+      - from: frontend
+        to: productcatalogservice.receives
+        label: ListProducts · GetProduct
+        description: "Evidence: src/frontend/rpc.go:46, src/frontend/rpc.go:52"
+        confidence: extracted
+      - from: recommendationservice
+        to: productcatalogservice.receives
+        label: ListProducts
+        description: "Evidence: src/recommendationservice/recommendation_server.py:73"
+        confidence: extracted
+  - name: "Recommendation service: its parts"
+    level: components
+    scope: Recommendation service
+    notes: "The parts of Recommendation service by what they do: receives requests, does the work, calls out, keeps data, starts up; dev tools are marked not deployed. Each part cites the lines of its functions; turn on Classes to see them. Recommendation service is drawn open inside the whole system: the other containers stay closed around it, those it does not talk to faded, and each line lands on the part that handles or makes the call. No database. Drafted by `npm run scan` from the handlers, clients, stores and start-up code it found; the names and sentences of the parts are for a person or an agent to improve (curation.yaml)."
+    shows: recommendationservice.receives, recommendationservice.startup, recommendationservice.tool-client, adservice, cartservice, checkoutservice, currencyservice, emailservice, frontend, loadgenerator, paymentservice, productcatalogservice, shippingservice, shoppingassistantservice, redis-cart, alloydb, spanner
+    relations:
+      - from: recommendationservice.receives
+        to: productcatalogservice
+        label: ListProducts
+        description: "Evidence: src/recommendationservice/recommendation_server.py:73"
+        confidence: extracted
+      - from: frontend
+        to: recommendationservice.receives
+        label: ListRecommendations
+        description: "Evidence: src/frontend/rpc.go:100"
+        confidence: extracted
+  - name: "Shipping service: its parts"
+    level: components
+    scope: Shipping service
+    notes: "The parts of Shipping service by what they do: receives requests, does the work, calls out, keeps data, starts up; dev tools are marked not deployed. Each part cites the lines of its functions; turn on Classes to see them. Shipping service is drawn open inside the whole system: the other containers stay closed around it, those it does not talk to faded, and each line lands on the part that handles or makes the call. Calls no other service. No database. Drafted by `npm run scan` from the handlers, clients, stores and start-up code it found; the names and sentences of the parts are for a person or an agent to improve (curation.yaml)."
+    shows: shippingservice.receives, shippingservice.work, shippingservice.startup, adservice, cartservice, checkoutservice, currencyservice, emailservice, frontend, loadgenerator, paymentservice, productcatalogservice, recommendationservice, shoppingassistantservice, redis-cart, alloydb, spanner
+    relations:
+      - from: shippingservice.receives
+        to: shippingservice.work
+        description: "Evidence: src/shippingservice/main.go:128"
+        confidence: extracted
+      - from: checkoutservice
+        to: shippingservice.receives
+        label: GetQuote · ShipOrder
+        description: "Evidence: src/checkoutservice/main.go:314, src/checkoutservice/main.go:387"
+        confidence: extracted
+      - from: frontend
+        to: shippingservice.receives
+        label: GetQuote
+        description: "Evidence: src/frontend/rpc.go:88"
+        confidence: extracted
+  - name: "Shopping assistant service: its parts"
+    level: components
+    scope: Shopping assistant service
+    notes: "The parts of Shopping assistant service by what they do: receives requests, does the work, calls out, keeps data, starts up; dev tools are marked not deployed. Each part cites the lines of its functions; turn on Classes to see them. Shopping assistant service is drawn open inside the whole system: the other containers stay closed around it, those it does not talk to faded, and each line lands on the part that handles or makes the call. Calls no other service. Drafted by `npm run scan` from the handlers, clients, stores and start-up code it found; the names and sentences of the parts are for a person or an agent to improve (curation.yaml)."
+    shows: shoppingassistantservice.receives, shoppingassistantservice.startup, adservice, cartservice, checkoutservice, currencyservice, emailservice, frontend, loadgenerator, paymentservice, productcatalogservice, recommendationservice, shippingservice, redis-cart, alloydb, spanner
+    relations:
+      - from: frontend
+        to: shoppingassistantservice.receives
+        label: HTTP · POST /
+        confidence: extracted
+        description: "Not in sources/architecture-diagram.png. Evidence: src/frontend/handlers.go:465"
+  - name: Place an order
+    kind: process
+    source: docs/product-requirements.md#2-preserve-the-simplicity-of-demos
+    notes: |
+      The primary user journey of docs/product-requirements.md ("Preserve the simplicity of demos"), as the code does it. The doc has four sentences; the calls between services that each one sets off are drawn as their own steps, with no quote.
+      New changes should not complicate this journey (docs/product-requirements.md#2-preserve-the-simplicity-of-demos).
+      If the card is refused or shipping fails, the order stops with an error (src/checkoutservice/main.go:254, src/checkoutservice/main.go:260): not drawn here.
+    steps:
+      - from: customer
+        to: frontend
+        label: Opens the shop · GET /
+        says: Visit Online Boutique on a web browser.
+        description: A user action. The route is src/frontend/main.go:150.
+      - from: frontend
+        to: productcatalogservice
+        label: ListProducts for the homepage
+        description: Not said in the doc. It is how the homepage of sentence 2 gets its items.
+        evidence:
+          - src/frontend/handlers.go:67
+          - src/frontend/rpc.go:46
+          - src/productcatalogservice/product_catalog.go:41
+      - from: customer
+        to: frontend
+        label: Picks an item, adds it · POST /cart
+        says: Select an item from the homepage and add the item to the cart.
+        description: A user action. The Add To Cart form is src/frontend/templates/product.html:56; its route is src/frontend/main.go:153.
+      - from: frontend
+        to: cartservice
+        label: AddItem (session id, product, quantity)
+        description: The "add the item to the cart" part of sentence 2.
+        evidence:
+          - src/frontend/handlers.go:231
+          - src/frontend/rpc.go:68
+          - src/cartservice/src/services/CartService.cs:34
+      - from: cartservice
+        to: redis-cart
+        label: Write the cart
+        description: Not said in the doc. The cart is stored under the session id.
+        evidence: src/cartservice/src/cartstore/RedisCartStore.cs:60
+      - from: frontend
+        to: customer
+        label: Cart page with the checkout form filled in
+        says: The checkout form is pre-populated with placeholder data (e.g. the shipping address).
+        description: The placeholder data are fixed `value=` attributes in the page template (address, email, card number).
+        evidence:
+          - src/frontend/handlers.go:306
+          - src/frontend/templates/cart.html:122
+      - from: customer
+        to: frontend
+        label: Places the order · POST /cart/checkout
+        says: The user checks out and completes the order.
+        description: A user action. The form is src/frontend/templates/cart.html:102; its route is src/frontend/main.go:157.
+      - from: frontend
+        to: checkoutservice
+        label: PlaceOrder (address, card, email, currency)
+        description: The "checks out" part of sentence 4. Steps 9 to 16 are what the checkout service does to complete the order; the doc does not list them.
+        evidence:
+          - src/frontend/handlers.go:354
+          - src/checkoutservice/main.go:230
+      - from: checkoutservice
+        to: cartservice
+        label: GetCart
+        evidence:
+          - src/checkoutservice/main.go:325
+          - src/cartservice/src/services/CartService.cs:40
+      - from: checkoutservice
+        to: productcatalogservice
+        label: GetProduct, for each item's price
+        evidence: src/checkoutservice/main.go:344
+      - from: checkoutservice
+        to: currencyservice
+        label: Convert prices and shipping to the customer's currency
+        evidence:
+          - src/checkoutservice/main.go:360
+          - src/currencyservice/server.js:138
+      - from: checkoutservice
+        to: shippingservice
+        label: GetQuote
+        evidence:
+          - src/checkoutservice/main.go:314
+          - src/shippingservice/main.go:119
+      - from: checkoutservice
+        to: paymentservice
+        label: Charge the card for the total
+        description: "A pretend charge: the card number is validated and a random transaction id returned."
+        evidence:
+          - src/checkoutservice/main.go:370
+          - src/paymentservice/server.js:44
+          - src/paymentservice/charge.js:61
+      - from: checkoutservice
+        to: shippingservice
+        label: ShipOrder, returns a tracking id
+        evidence:
+          - src/checkoutservice/main.go:387
+          - src/shippingservice/main.go:142
+      - from: checkoutservice
+        to: cartservice
+        label: EmptyCart
+        evidence:
+          - src/checkoutservice/main.go:333
+          - src/cartservice/src/services/CartService.cs:45
+      - from: checkoutservice
+        to: emailservice
+        label: SendOrderConfirmation
+        description: The call is made, and a failure only logs a warning (src/checkoutservice/main.go:274).
+        evidence:
+          - src/checkoutservice/main.go:380
+          - src/emailservice/email_server.py:109
+        verify: no email is sent. The email service starts in dummy mode and only logs the request (src/emailservice/email_server.py:200). Is that intended for the demo?
+      - from: frontend
+        to: customer
+        label: Order confirmation page
+        description: The "completes the order" part of sentence 4. The page shows the order id, tracking id and total paid.
+        evidence: src/frontend/handlers.go:392
+  - name: Overview
+    notes: "Boundaries: unit groups, units, stores, channels and outside systems. Arrows are manifest dependencies and interfaces crossing units, with counts. Raise the detail level to open units."
+    relations:
+      - from: clients
+        to: cartservice
+        label: HTTP
+      - from: clients
+        to: frontend
+        label: HTTP
+      - from: clients
+        to: shoppingassistantservice
+        label: HTTP
+      - from: frontend
+        to: adservice
+        label: gRPC · GetAds
+      - from: checkoutservice
+        to: cartservice
+        label: gRPC · GetCart, EmptyCart
+      - from: frontend
+        to: cartservice
+        label: gRPC · GetCart, EmptyCart, AddItem
+      - from: frontend
+        to: checkoutservice
+        label: gRPC · PlaceOrder
+      - from: checkoutservice
+        to: currencyservice
+        label: gRPC · Convert
+      - from: frontend
+        to: currencyservice
+        label: gRPC · GetSupportedCurrencies, Convert
+      - from: checkoutservice
+        to: emailservice
+        label: gRPC · SendOrderConfirmation
+      - from: checkoutservice
+        to: paymentservice
+        label: gRPC · Charge
+      - from: checkoutservice
+        to: productcatalogservice
+        label: gRPC · GetProduct
+      - from: frontend
+        to: productcatalogservice
+        label: gRPC · ListProducts, GetProduct
+      - from: recommendationservice
+        to: productcatalogservice
+        label: gRPC · ListProducts
+      - from: frontend
+        to: recommendationservice
+        label: gRPC · ListRecommendations
+      - from: checkoutservice
+        to: shippingservice
+        label: gRPC · GetQuote, ShipOrder
+      - from: frontend
+        to: shippingservice
+        label: gRPC · GetQuote
+      - from: cartservice
+        to: redis-cart
+        label: reads, writes
+      - from: cartservice
+        to: alloydb
+        label: alternative
+      - from: productcatalogservice
+        to: alloydb
+        label: reads, writes
+      - from: shoppingassistantservice
+        to: alloydb
+        label: reads, writes
+      - from: cartservice
+        to: spanner
+        label: alternative
+      - from: r.adservice-dockerfile
+        to: adservice
+        label: builds
+      - from: r.cartservice-dockerfile
+        to: cartservice
+        label: builds
+      - from: r.cartservice-dockerfile.debug
+        to: cartservice
+        label: builds
+      - from: r.checkoutservice-dockerfile
+        to: checkoutservice
+        label: builds
+      - from: r.grpc-currency-service-dockerfile
+        to: currencyservice
+        label: builds
+      - from: r.emailservice-dockerfile
+        to: emailservice
+        label: builds
+      - from: r.frontend-dockerfile
+        to: frontend
+        label: builds
+      - from: r.loadgenerator-dockerfile
+        to: loadgenerator
+        label: builds
+      - from: r.paymentservice-dockerfile
+        to: paymentservice
+        label: builds
+      - from: r.productcatalogservice-dockerfile
+        to: productcatalogservice
+        label: builds
+      - from: r.recommendationservice-dockerfile
+        to: recommendationservice
+        label: builds
+      - from: r.shippingservice-dockerfile
+        to: shippingservice
+        label: builds
+      - from: r.shoppingassistantservice-dockerfile
+        to: shoppingassistantservice
+        label: builds
+  - name: API
+    notes: "Every HTTP endpoint and the auth found on it (guard, annotation or dependency). Red: no auth found."
+    relations:
+      - from: clients
+        to: cartservice.receives.get
+        label: no auth found
+        color: "#c62828"
+      - from: clients
+        to: frontend.receives.get
+        label: no auth found
+        color: "#c62828"
+      - from: clients
+        to: frontend.receives.get-product-id
+        label: no auth found
+        color: "#c62828"
+      - from: clients
+        to: frontend.receives.get-cart
+        label: no auth found
+        color: "#c62828"
+      - from: clients
+        to: frontend.receives.post-cart
+        label: no auth found
+        color: "#c62828"
+      - from: clients
+        to: frontend.receives.post-cart-empty
+        label: no auth found
+        color: "#c62828"
+      - from: clients
+        to: frontend.receives.post-setcurrency
+        label: no auth found
+        color: "#c62828"
+      - from: clients
+        to: frontend.receives.get-logout
+        label: no auth found
+        color: "#c62828"
+      - from: clients
+        to: frontend.receives.post-cart-checkout
+        label: no auth found
+        color: "#c62828"
+      - from: clients
+        to: frontend.receives.get-assistant
+        label: no auth found
+        color: "#c62828"
+      - from: clients
+        to: frontend.receives.any-robots.txt
+        label: no auth found
+        color: "#c62828"
+      - from: clients
+        to: frontend.receives.any-healthz
+        label: no auth found
+        color: "#c62828"
+      - from: clients
+        to: frontend.receives.get-product-meta-ids
+        label: no auth found
+        color: "#c62828"
+      - from: clients
+        to: frontend.receives.post-bot
+        label: no auth found
+        color: "#c62828"
+      - from: clients
+        to: shoppingassistantservice.receives.post
+        label: no auth found
+        color: "#c62828"
+  - name: Runtime
+    notes: Containers and workloads from compose, Kubernetes and Dockerfiles, and the cloud resources Terraform declares.
+    relations:
+      - from: r.adservice-dockerfile
+        to: adservice
+        label: builds
+        description: "Evidence: src/adservice/Dockerfile:18"
+      - from: r.cartservice-dockerfile
+        to: cartservice
+        label: builds
+        description: "Evidence: src/cartservice/src/Dockerfile:19"
+      - from: r.cartservice-dockerfile.debug
+        to: cartservice
+        label: builds
+        description: "Evidence: src/cartservice/src/Dockerfile.debug:15"
+      - from: r.checkoutservice-dockerfile
+        to: checkoutservice
+        label: builds
+        description: "Evidence: src/checkoutservice/Dockerfile:18"
+      - from: r.grpc-currency-service-dockerfile
+        to: currencyservice
+        label: builds
+        description: "Evidence: src/currencyservice/Dockerfile:18"
+      - from: r.emailservice-dockerfile
+        to: emailservice
+        label: builds
+        description: "Evidence: src/emailservice/Dockerfile:18"
+      - from: r.frontend-dockerfile
+        to: frontend
+        label: builds
+        description: "Evidence: src/frontend/Dockerfile:18"
+      - from: r.loadgenerator-dockerfile
+        to: loadgenerator
+        label: builds
+        description: "Evidence: src/loadgenerator/Dockerfile:18"
+      - from: r.paymentservice-dockerfile
+        to: paymentservice
+        label: builds
+        description: "Evidence: src/paymentservice/Dockerfile:18"
+      - from: r.productcatalogservice-dockerfile
+        to: productcatalogservice
+        label: builds
+        description: "Evidence: src/productcatalogservice/Dockerfile:18"
+      - from: r.recommendationservice-dockerfile
+        to: recommendationservice
+        label: builds
+        description: "Evidence: src/recommendationservice/Dockerfile:18"
+      - from: r.shippingservice-dockerfile
+        to: shippingservice
+        label: builds
+        description: "Evidence: src/shippingservice/Dockerfile:18"
+      - from: r.shoppingassistantservice-dockerfile
+        to: shoppingassistantservice
+        label: builds
+        description: "Evidence: src/shoppingassistantservice/Dockerfile:18"
+      - from: iac
+        to: cloud.google-container-cluster.my-cluster
+        label: provisions
+      - from: iac
+        to: cloud.google-container-cluster.prs-gke-cluster
+        label: provisions
+      - from: iac
+        to: cloud.google-project-iam-member.gke-clusters-service-account
+        label: provisions
+      - from: iac
+        to: cloud.google-project-iam-member.gke-clusters-service-account-2
+        label: provisions
+      - from: iac
+        to: cloud.google-project-iam-member.gke-clusters-service-account-3
+        label: provisions
+      - from: iac
+        to: cloud.google-project-iam-member.gke-clusters-service-account-4
+        label: provisions
+      - from: iac
+        to: cloud.google-redis-instance.redis-cart
+        label: provisions
+      - from: iac
+        to: cloud.google-service-account.gke-clusters-service-account
+        label: provisions
+      - from: iac
+        to: cloud.google-storage-bucket.terraform-state-storage-bucket
+        label: provisions
+      - from: iac
+        to: cloud.null-resource.apply-deployment
+        label: provisions
+      - from: iac
+        to: cloud.null-resource.kustomization-update
+        label: provisions
+      - from: iac
+        to: cloud.null-resource.wait-conditions
+        label: provisions
+  - name: Findings
+    notes: Each finding points at what it is about. They are leads for review, not verdicts.
+    relations:
+      - from: f.1-no-auth
+        to: cartservice
+        label: no-auth
+        color: "#c62828"
+      - from: f.2-no-auth
+        to: frontend
+        label: no-auth
+        color: "#c62828"
+      - from: f.3-no-auth
+        to: shoppingassistantservice
+        label: no-auth
+        color: "#c62828"

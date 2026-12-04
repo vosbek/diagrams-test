@@ -1,0 +1,1006 @@
+# Drafted by `npm run scan`. Edit freely; re-running the scan writes a new draft, it does not merge.
+
+details: landscape.details.json
+description: |-
+  petclinic: drafted by `npm run scan` at commit 818c413. Facts only, each with file:line evidence.
+  Traced flows, names of outside systems and intent are added by the landscape-code-dive skill.
+code:
+  url: https://github.com/spring-projects/spring-petclinic
+  commit: 818c413
+resources:
+  - id: petclinic
+    name: Spring PetClinic
+    subtitle: System
+    boundary: system
+    opens: Containers
+    description: |-
+      Web app for a vet clinic: owners, their pets, visits and vets.
+      Evidence: src/main/java/org/springframework/samples/petclinic/PetClinicApplication.java:30
+    children:
+      - id: spring-petclinic
+        name: Web application
+        subtitle: Container · Spring Boot, Java
+        boundary: application
+        opens: "Web application: its parts"
+        description: |-
+          One process. Serves Thymeleaf pages and handles the forms. Keeps the vet list in an in-memory cache ("vets").
+          Evidence: src/main/java/org/springframework/samples/petclinic/PetClinicApplication.java:30, src/main/java/org/springframework/samples/petclinic/system/CacheConfiguration.java:37
+          Made of: 30 files, 1,878 lines in 5 folders · 20 test files (not read)
+        children:
+          - id: spring-petclinic.model
+            name: Model
+            subtitle: Component · model/
+            boundary: module
+            description: |-
+              Base classes every entity extends.
+              Evidence: src/main/java/org/springframework/samples/petclinic/model/BaseEntity.java:1
+            children:
+              - id: spring-petclinic.model/BaseEntity.java
+                name: BaseEntity.java
+                subtitle: File
+                kind: file
+                description: "Evidence: src/main/java/org/springframework/samples/petclinic/model/BaseEntity.java:1"
+                children:
+                  - id: spring-petclinic.model/BaseEntity.java/BaseEntity
+                    name: BaseEntity
+                    subtitle: Class
+                    kind: class
+                    description: "Evidence: src/main/java/org/springframework/samples/petclinic/model/BaseEntity.java:33-51"
+              - id: spring-petclinic.model/NamedEntity.java
+                name: NamedEntity.java
+                subtitle: File
+                kind: file
+                description: "Evidence: src/main/java/org/springframework/samples/petclinic/model/NamedEntity.java:1"
+                children:
+                  - id: spring-petclinic.model/NamedEntity.java/NamedEntity
+                    name: NamedEntity
+                    subtitle: Class
+                    kind: class
+                    description: "Evidence: src/main/java/org/springframework/samples/petclinic/model/NamedEntity.java:31-51"
+              - id: spring-petclinic.model/Person.java
+                name: Person.java
+                subtitle: File
+                kind: file
+                description: "Evidence: src/main/java/org/springframework/samples/petclinic/model/Person.java:1"
+                children:
+                  - id: spring-petclinic.model/Person.java/Person
+                    name: Person
+                    subtitle: Class
+                    kind: class
+                    description: "Evidence: src/main/java/org/springframework/samples/petclinic/model/Person.java:29-57"
+              - id: spring-petclinic.model/package-info.java
+                name: package-info.java
+                subtitle: File
+                kind: file
+                description: "Evidence: src/main/java/org/springframework/samples/petclinic/model/package-info.java:1"
+          - id: spring-petclinic.owner
+            name: Owners
+            subtitle: Component · owner/
+            boundary: module
+            opens: "Owners: its classes"
+            description: |-
+              Owners, their pets and visits: search, add, edit, book a visit.
+              Evidence: src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java:49
+            children:
+              - id: spring-petclinic.owner.get-owners-new
+                name: GET /owners/new
+                subtitle: API
+                color: "#c62828"
+                kind: member
+                description: |-
+                  Handler OwnerController.initCreationForm. Auth: none found.
+                  Evidence: src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java:72
+              - id: spring-petclinic.owner.post-owners-new
+                name: POST /owners/new
+                subtitle: API
+                color: "#c62828"
+                kind: member
+                description: |-
+                  Handler OwnerController.processCreationForm. Auth: none found.
+                  Evidence: src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java:77
+              - id: spring-petclinic.owner.get-owners-find
+                name: GET /owners/find
+                subtitle: API
+                color: "#c62828"
+                kind: member
+                description: |-
+                  Handler OwnerController.initFindForm. Auth: none found.
+                  Evidence: src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java:89
+              - id: spring-petclinic.owner.get-owners
+                name: GET /owners
+                subtitle: API
+                color: "#c62828"
+                kind: member
+                description: |-
+                  Handler OwnerController.processFindForm. Auth: none found.
+                  Evidence: src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java:94
+              - id: spring-petclinic.owner.get-owners-ownerid-edit
+                name: GET /owners/{ownerId}/edit
+                subtitle: API
+                color: "#c62828"
+                kind: member
+                description: |-
+                  Handler OwnerController.initUpdateOwnerForm. Auth: none found.
+                  Evidence: src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java:139
+              - id: spring-petclinic.owner.post-owners-ownerid-edit
+                name: POST /owners/{ownerId}/edit
+                subtitle: API
+                color: "#c62828"
+                kind: member
+                description: |-
+                  Handler OwnerController.processUpdateOwnerForm. Auth: none found.
+                  Evidence: src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java:144
+              - id: spring-petclinic.owner.get-owners-ownerid
+                name: GET /owners/{ownerId}
+                subtitle: API
+                color: "#c62828"
+                kind: member
+                description: |-
+                  Handler OwnerController.showOwner. Auth: none found.
+                  Evidence: src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java:169
+              - id: spring-petclinic.owner.get-owners-ownerid-pets-new
+                name: GET /owners/{ownerId}/pets/new
+                subtitle: API
+                color: "#c62828"
+                kind: member
+                description: |-
+                  Handler PetController.initCreationForm. Auth: none found.
+                  Evidence: src/main/java/org/springframework/samples/petclinic/owner/PetController.java:100
+              - id: spring-petclinic.owner.post-owners-ownerid-pets-new
+                name: POST /owners/{ownerId}/pets/new
+                subtitle: API
+                color: "#c62828"
+                kind: member
+                description: |-
+                  Handler PetController.processCreationForm. Auth: none found.
+                  Evidence: src/main/java/org/springframework/samples/petclinic/owner/PetController.java:107
+              - id: spring-petclinic.owner.get-owners-ownerid-pets-petid-edit
+                name: GET /owners/{ownerId}/pets/{petId}/edit
+                subtitle: API
+                color: "#c62828"
+                kind: member
+                description: |-
+                  Handler PetController.initUpdateForm. Auth: none found.
+                  Evidence: src/main/java/org/springframework/samples/petclinic/owner/PetController.java:139
+              - id: spring-petclinic.owner.post-owners-ownerid-pets-petid-edit
+                name: POST /owners/{ownerId}/pets/{petId}/edit
+                subtitle: API
+                color: "#c62828"
+                kind: member
+                description: |-
+                  Handler PetController.processUpdateForm. Auth: none found.
+                  Evidence: src/main/java/org/springframework/samples/petclinic/owner/PetController.java:144
+              - id: spring-petclinic.owner.get-owners-ownerid-pets-petid-visits-
+                name: GET /owners/{ownerId}/pets/{petId}/visits/new
+                subtitle: API
+                color: "#c62828"
+                kind: member
+                description: |-
+                  Handler VisitController.initNewVisitForm. Auth: none found.
+                  Evidence: src/main/java/org/springframework/samples/petclinic/owner/VisitController.java:90
+              - id: spring-petclinic.owner.post-owners-ownerid-pets-petid-visits
+                name: POST /owners/{ownerId}/pets/{petId}/visits/new
+                subtitle: API
+                color: "#c62828"
+                kind: member
+                description: |-
+                  Handler VisitController.processNewVisitForm. Auth: none found.
+                  Evidence: src/main/java/org/springframework/samples/petclinic/owner/VisitController.java:97
+              - id: spring-petclinic.owner.formatter
+                name: Formatter
+                subtitle: Service
+                kind: member
+                description: |-
+                  Implemented by PetTypeFormatter (src/main/java/org/springframework/samples/petclinic/owner/PetTypeFormatter.java:36).
+                  Injected by 0 classes.
+                  Evidence: src/main/java/org/springframework/samples/petclinic/owner/PetTypeFormatter.java:36
+              - id: spring-petclinic.owner/Owner.java
+                name: Owner.java
+                subtitle: File
+                kind: file
+                description: "Evidence: src/main/java/org/springframework/samples/petclinic/owner/Owner.java:1"
+                children:
+                  - id: spring-petclinic.owner/Owner.java/Owner
+                    name: Owner
+                    subtitle: Entity · owners
+                    kind: class
+                    description: |-
+                      addVisit(petId, visit)
+                      Evidence: src/main/java/org/springframework/samples/petclinic/owner/Owner.java:173
+              - id: spring-petclinic.owner/OwnerController.java
+                name: OwnerController.java
+                subtitle: File
+                kind: file
+                description: "Evidence: src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java:1"
+                children:
+                  - id: spring-petclinic.owner/OwnerController.java/OwnerController
+                    name: OwnerController
+                    subtitle: Controller
+                    kind: class
+                    description: |-
+                      /owners, /owners/find, /owners/new, /owners/{id}, /owners/{id}/edit
+                      Evidence: src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java:49
+              - id: spring-petclinic.owner/OwnerRepository.java
+                name: OwnerRepository.java
+                subtitle: File
+                kind: file
+                description: "Evidence: src/main/java/org/springframework/samples/petclinic/owner/OwnerRepository.java:1"
+                children:
+                  - id: spring-petclinic.owner/OwnerRepository.java/OwnerRepository
+                    name: OwnerRepository
+                    subtitle: Repository
+                    kind: class
+                    description: |-
+                      findById, save, findByLastNameStartingWith. Loads an owner with pets and visits.
+                      Evidence: src/main/java/org/springframework/samples/petclinic/owner/OwnerRepository.java:36
+              - id: spring-petclinic.owner/Pet.java
+                name: Pet.java
+                subtitle: File
+                kind: file
+                description: "Evidence: src/main/java/org/springframework/samples/petclinic/owner/Pet.java:1"
+                children:
+                  - id: spring-petclinic.owner/Pet.java/Pet
+                    name: Pet
+                    subtitle: Entity · pets
+                    kind: class
+                    description: "Evidence: src/main/java/org/springframework/samples/petclinic/owner/Pet.java:46-85"
+              - id: spring-petclinic.owner/PetController.java
+                name: PetController.java
+                subtitle: File
+                kind: file
+                description: "Evidence: src/main/java/org/springframework/samples/petclinic/owner/PetController.java:1"
+                children:
+                  - id: spring-petclinic.owner/PetController.java/PetController
+                    name: PetController
+                    subtitle: Controller
+                    kind: class
+                    description: |-
+                      /owners/{id}/pets/new, /pets/{petId}/edit
+                      Evidence: src/main/java/org/springframework/samples/petclinic/owner/PetController.java:48
+              - id: spring-petclinic.owner/PetType.java
+                name: PetType.java
+                subtitle: File
+                kind: file
+                description: "Evidence: src/main/java/org/springframework/samples/petclinic/owner/PetType.java:1"
+                children:
+                  - id: spring-petclinic.owner/PetType.java/PetType
+                    name: PetType
+                    subtitle: Entity · types
+                    kind: class
+                    description: "Evidence: src/main/java/org/springframework/samples/petclinic/owner/PetType.java:28-30"
+              - id: spring-petclinic.owner/PetTypeFormatter.java
+                name: PetTypeFormatter.java
+                subtitle: File
+                kind: file
+                description: "Evidence: src/main/java/org/springframework/samples/petclinic/owner/PetTypeFormatter.java:1"
+                children:
+                  - id: spring-petclinic.owner/PetTypeFormatter.java/PetTypeFormatter
+                    name: PetTypeFormatter
+                    subtitle: Formatter
+                    kind: class
+                    description: |-
+                      Turns the pet-type name in a form into a PetType.
+                      Evidence: src/main/java/org/springframework/samples/petclinic/owner/PetTypeFormatter.java:53
+              - id: spring-petclinic.owner/PetTypeRepository.java
+                name: PetTypeRepository.java
+                subtitle: File
+                kind: file
+                description: "Evidence: src/main/java/org/springframework/samples/petclinic/owner/PetTypeRepository.java:1"
+                children:
+                  - id: spring-petclinic.owner/PetTypeRepository.java/PetTypeRepository
+                    name: PetTypeRepository
+                    subtitle: Repository
+                    kind: class
+                    description: |-
+                      findPetTypes
+                      Evidence: src/main/java/org/springframework/samples/petclinic/owner/PetTypeRepository.java:37
+              - id: spring-petclinic.owner/PetValidator.java
+                name: PetValidator.java
+                subtitle: File
+                kind: file
+                description: "Evidence: src/main/java/org/springframework/samples/petclinic/owner/PetValidator.java:1"
+                children:
+                  - id: spring-petclinic.owner/PetValidator.java/PetValidator
+                    name: PetValidator
+                    subtitle: Validator
+                    kind: class
+                    description: |-
+                      Name, type and birth date are required.
+                      Evidence: src/main/java/org/springframework/samples/petclinic/owner/PetValidator.java:32
+              - id: spring-petclinic.owner/Visit.java
+                name: Visit.java
+                subtitle: File
+                kind: file
+                description: "Evidence: src/main/java/org/springframework/samples/petclinic/owner/Visit.java:1"
+                children:
+                  - id: spring-petclinic.owner/Visit.java/Visit
+                    name: Visit
+                    subtitle: Entity · visits
+                    kind: class
+                    description: "Evidence: src/main/java/org/springframework/samples/petclinic/owner/Visit.java:36-68"
+              - id: spring-petclinic.owner/VisitController.java
+                name: VisitController.java
+                subtitle: File
+                kind: file
+                description: "Evidence: src/main/java/org/springframework/samples/petclinic/owner/VisitController.java:1"
+                children:
+                  - id: spring-petclinic.owner/VisitController.java/VisitController
+                    name: VisitController
+                    subtitle: Controller
+                    kind: class
+                    description: |-
+                      /owners/{id}/pets/{petId}/visits/new
+                      Evidence: src/main/java/org/springframework/samples/petclinic/owner/VisitController.java:90
+              - id: spring-petclinic.owner/package-info.java
+                name: package-info.java
+                subtitle: File
+                kind: file
+                description: "Evidence: src/main/java/org/springframework/samples/petclinic/owner/package-info.java:1"
+          - id: spring-petclinic.system
+            name: System
+            subtitle: Component · system/
+            boundary: api
+            description: |-
+              Home page, error page, cache and web config.
+              Evidence: src/main/java/org/springframework/samples/petclinic/system/CacheConfiguration.java:33
+            children:
+              - id: spring-petclinic.system.get-oups
+                name: GET /oups
+                subtitle: API
+                color: "#c62828"
+                kind: member
+                description: |-
+                  Handler CrashController.triggerException. Auth: none found.
+                  Evidence: src/main/java/org/springframework/samples/petclinic/system/CrashController.java:31
+              - id: spring-petclinic.system.get
+                name: GET /
+                subtitle: API
+                color: "#c62828"
+                kind: member
+                description: |-
+                  Handler WelcomeController.welcome. Auth: none found.
+                  Evidence: src/main/java/org/springframework/samples/petclinic/system/WelcomeController.java:25
+              - id: spring-petclinic.system/CacheConfiguration.java
+                name: CacheConfiguration.java
+                subtitle: File
+                kind: file
+                description: "Evidence: src/main/java/org/springframework/samples/petclinic/system/CacheConfiguration.java:1"
+                children:
+                  - id: spring-petclinic.system/CacheConfiguration.java/CacheConfiguration
+                    name: CacheConfiguration
+                    subtitle: Class
+                    kind: class
+                    description: "Evidence: src/main/java/org/springframework/samples/petclinic/system/CacheConfiguration.java:33-53"
+              - id: spring-petclinic.system/CrashController.java
+                name: CrashController.java
+                subtitle: File
+                kind: file
+                description: "Evidence: src/main/java/org/springframework/samples/petclinic/system/CrashController.java:1"
+                children:
+                  - id: spring-petclinic.system/CrashController.java/CrashController
+                    name: CrashController
+                    subtitle: Class
+                    kind: class
+                    description: "Evidence: src/main/java/org/springframework/samples/petclinic/system/CrashController.java:29-37"
+              - id: spring-petclinic.system/WebConfiguration.java
+                name: WebConfiguration.java
+                subtitle: File
+                kind: file
+                description: "Evidence: src/main/java/org/springframework/samples/petclinic/system/WebConfiguration.java:1"
+                children:
+                  - id: spring-petclinic.system/WebConfiguration.java/WebConfiguration
+                    name: WebConfiguration
+                    subtitle: Class
+                    kind: class
+                    description: "Evidence: src/main/java/org/springframework/samples/petclinic/system/WebConfiguration.java:25-60"
+              - id: spring-petclinic.system/WelcomeController.java
+                name: WelcomeController.java
+                subtitle: File
+                kind: file
+                description: "Evidence: src/main/java/org/springframework/samples/petclinic/system/WelcomeController.java:1"
+                children:
+                  - id: spring-petclinic.system/WelcomeController.java/WelcomeController
+                    name: WelcomeController
+                    subtitle: Class
+                    kind: class
+                    description: "Evidence: src/main/java/org/springframework/samples/petclinic/system/WelcomeController.java:23-30"
+              - id: spring-petclinic.system/package-info.java
+                name: package-info.java
+                subtitle: File
+                kind: file
+                description: "Evidence: src/main/java/org/springframework/samples/petclinic/system/package-info.java:1"
+          - id: spring-petclinic.vet
+            name: Vets
+            subtitle: Component · vet/
+            boundary: api
+            description: |-
+              The vet list, as a page and as JSON. Cached.
+              Evidence: src/main/java/org/springframework/samples/petclinic/vet/VetController.java:36, src/main/java/org/springframework/samples/petclinic/vet/VetRepository.java:45
+            children:
+              - id: spring-petclinic.vet.get-vets.html
+                name: GET /vets.html
+                subtitle: API
+                color: "#c62828"
+                kind: member
+                description: |-
+                  Handler VetController.showVetList. Auth: none found.
+                  Evidence: src/main/java/org/springframework/samples/petclinic/vet/VetController.java:44
+              - id: spring-petclinic.vet/Specialty.java
+                name: Specialty.java
+                subtitle: File
+                kind: file
+                description: "Evidence: src/main/java/org/springframework/samples/petclinic/vet/Specialty.java:1"
+                children:
+                  - id: spring-petclinic.vet/Specialty.java/Specialty
+                    name: Specialty
+                    subtitle: Class
+                    kind: class
+                    description: "Evidence: src/main/java/org/springframework/samples/petclinic/vet/Specialty.java:30-32"
+              - id: spring-petclinic.vet/Vet.java
+                name: Vet.java
+                subtitle: File
+                kind: file
+                description: "Evidence: src/main/java/org/springframework/samples/petclinic/vet/Vet.java:1"
+                children:
+                  - id: spring-petclinic.vet/Vet.java/Vet
+                    name: Vet
+                    subtitle: Class
+                    kind: class
+                    description: "Evidence: src/main/java/org/springframework/samples/petclinic/vet/Vet.java:45-74"
+              - id: spring-petclinic.vet/VetController.java
+                name: VetController.java
+                subtitle: File
+                kind: file
+                description: "Evidence: src/main/java/org/springframework/samples/petclinic/vet/VetController.java:1"
+                children:
+                  - id: spring-petclinic.vet/VetController.java/VetController
+                    name: VetController
+                    subtitle: Class
+                    kind: class
+                    description: "Evidence: src/main/java/org/springframework/samples/petclinic/vet/VetController.java:36-74"
+              - id: spring-petclinic.vet/VetRepository.java
+                name: VetRepository.java
+                subtitle: File
+                kind: file
+                description: "Evidence: src/main/java/org/springframework/samples/petclinic/vet/VetRepository.java:1"
+                children:
+                  - id: spring-petclinic.vet/VetRepository.java/VetRepository
+                    name: VetRepository
+                    subtitle: Class
+                    kind: class
+                    description: "Evidence: src/main/java/org/springframework/samples/petclinic/vet/VetRepository.java:38-58"
+              - id: spring-petclinic.vet/Vets.java
+                name: Vets.java
+                subtitle: File
+                kind: file
+                description: "Evidence: src/main/java/org/springframework/samples/petclinic/vet/Vets.java:1"
+                children:
+                  - id: spring-petclinic.vet/Vets.java/Vets
+                    name: Vets
+                    subtitle: Class
+                    kind: class
+                    description: "Evidence: src/main/java/org/springframework/samples/petclinic/vet/Vets.java:31-43"
+              - id: spring-petclinic.vet/package-info.java
+                name: package-info.java
+                subtitle: File
+                kind: file
+                description: "Evidence: src/main/java/org/springframework/samples/petclinic/vet/package-info.java:1"
+          - id: spring-petclinic.petclinic
+            name: Application start
+            subtitle: Component · the root package
+            boundary: module
+            description: |-
+              The main class and the native-image hints.
+              Evidence: src/main/java/org/springframework/samples/petclinic/PetClinicApplication.java:30
+            children:
+              - id: spring-petclinic.petclinic/PetClinicApplication.java
+                name: PetClinicApplication.java
+                subtitle: File
+                kind: file
+                description: "Evidence: src/main/java/org/springframework/samples/petclinic/PetClinicApplication.java:1"
+                children:
+                  - id: spring-petclinic.petclinic/PetClinicApplication.java/PetClinicApplication
+                    name: PetClinicApplication
+                    subtitle: Class
+                    kind: class
+                    description: "Evidence: src/main/java/org/springframework/samples/petclinic/PetClinicApplication.java:30-36"
+              - id: spring-petclinic.petclinic/PetClinicRuntimeHints.java
+                name: PetClinicRuntimeHints.java
+                subtitle: File
+                kind: file
+                description: "Evidence: src/main/java/org/springframework/samples/petclinic/PetClinicRuntimeHints.java:1"
+                children:
+                  - id: spring-petclinic.petclinic/PetClinicRuntimeHints.java/PetClinicRuntimeHints
+                    name: PetClinicRuntimeHints
+                    subtitle: Class
+                    kind: class
+                    description: "Evidence: src/main/java/org/springframework/samples/petclinic/PetClinicRuntimeHints.java:25-38"
+              - id: spring-petclinic.petclinic/package-info.java
+                name: package-info.java
+                subtitle: File
+                kind: file
+                description: "Evidence: src/main/java/org/springframework/samples/petclinic/package-info.java:1"
+  - id: db
+    name: Database
+    subtitle: Container · H2 / MySQL / PostgreSQL
+    boundary: group
+    description: |-
+      H2 in memory by default (src/main/resources/application.properties:2). MySQL or PostgreSQL when the mysql or postgres profile is on (src/main/resources/application-mysql.properties:2, src/main/resources/application-postgres.properties:2).
+      7 tables, created by schema.sql.
+      Evidence: src/main/resources/application.properties:2, src/main/resources/db/h2/schema.sql:10
+    children:
+      - id: t.owners
+        name: owners
+        subtitle: Table
+        description: |-
+          Declared as jpa.
+          Evidence: src/main/java/org/springframework/samples/petclinic/owner/Owner.java:47
+      - id: t.pets
+        name: pets
+        subtitle: Table
+        description: |-
+          Declared as jpa.
+          Evidence: src/main/java/org/springframework/samples/petclinic/owner/Pet.java:44
+      - id: t.specialties
+        name: specialties
+        subtitle: Table
+        description: |-
+          Declared as jpa.
+          Evidence: src/main/java/org/springframework/samples/petclinic/vet/Specialty.java:28
+      - id: t.types
+        name: types
+        subtitle: Table
+        description: |-
+          Declared as jpa.
+          Evidence: src/main/java/org/springframework/samples/petclinic/owner/PetType.java:26
+      - id: t.vet-specialties
+        name: vet_specialties
+        subtitle: Table
+        description: |-
+          Declared as join table.
+          Evidence: src/main/java/org/springframework/samples/petclinic/vet/Vet.java:48
+      - id: t.vets
+        name: vets
+        subtitle: Table
+        description: |-
+          Declared as jpa.
+          Evidence: src/main/java/org/springframework/samples/petclinic/vet/Vet.java:43
+      - id: t.visits
+        name: visits
+        subtitle: Table
+        description: |-
+          Declared as jpa.
+          Evidence: src/main/java/org/springframework/samples/petclinic/owner/Visit.java:34
+  - id: runtime
+    name: Runtime
+    boundary: group
+    description: |-
+      How it is built and run.
+      Environment variables read (names only): MYSQL_ALLOW_EMPTY_PASSWORD, MYSQL_DATABASE, MYSQL_PASSWORD, MYSQL_ROOT_PASSWORD, MYSQL_USER, POSTGRES_DB, POSTGRES_PASSWORD, POSTGRES_USER, SERVICE_BINDING_ROOT, SPRING_APPLICATION_JSON, SPRING_PROFILES_ACTIVE.
+    children:
+      - id: r.mysql
+        name: mysql
+        subtitle: Container
+        description: |-
+          Compose service, image mysql:9.7.
+          Ports: 3306:3306.
+          Environment (names only): MYSQL_ROOT_PASSWORD, MYSQL_ALLOW_EMPTY_PASSWORD, MYSQL_USER, MYSQL_PASSWORD, MYSQL_DATABASE.
+          Evidence: docker-compose.yml:2
+      - id: r.postgres
+        name: postgres
+        subtitle: Container
+        description: |-
+          Compose service, image postgres:18.4.
+          Ports: 5432:5432.
+          Environment (names only): POSTGRES_PASSWORD, POSTGRES_USER, POSTGRES_DB.
+          Evidence: docker-compose.yml:14
+      - id: r.demo-db
+        name: demo-db
+        subtitle: Container
+        description: |-
+          Kubernetes workload, image postgres:18.4.
+          Ports: 5432.
+          Environment (names only): POSTGRES_USER, POSTGRES_PASSWORD, POSTGRES_DB.
+          Evidence: k8s/db.yml:29
+      - id: r.petclinic
+        name: petclinic
+        subtitle: Container
+        description: |-
+          Kubernetes workload, image dsyer/petclinic.
+          Ports: 8080.
+          Environment (names only): SPRING_PROFILES_ACTIVE, SERVICE_BINDING_ROOT, SPRING_APPLICATION_JSON.
+          Evidence: k8s/petclinic.yml:16
+  - id: clients
+    name: API clients
+    subtitle: Person
+    description: |-
+      Anything reading the vet list as JSON.
+      Evidence: src/main/java/org/springframework/samples/petclinic/vet/VetController.java:65
+  - id: findings
+    name: Findings
+    boundary: group
+    description: Things worth a reviewer’s look, derived from the facts. Each one still needs a human verdict.
+    children:
+      - id: f.1-no-auth
+        name: "No auth found: owner"
+        subtitle: Finding
+        color: "#c62828"
+        description: |-
+          13 endpoints with no auth found: GET /owners/new, POST /owners/new, GET /owners/find, GET /owners, GET /owners/{ownerId}/edit, POST /owners/{ownerId}/edit, ….
+          Evidence: src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java:72
+      - id: f.2-no-auth
+        name: "No auth found: system"
+        subtitle: Finding
+        color: "#c62828"
+        description: |-
+          2 endpoints with no auth found: GET /oups, GET /.
+          Evidence: src/main/java/org/springframework/samples/petclinic/system/CrashController.java:31
+      - id: f.3-no-auth
+        name: "No auth found: vet"
+        subtitle: Finding
+        color: "#c62828"
+        description: |-
+          1 endpoint with no auth found: GET /vets.html.
+          Evidence: src/main/java/org/springframework/samples/petclinic/vet/VetController.java:44
+  - id: staff
+    name: Clinic staff
+    subtitle: Person
+    verify: who the users are is read from the pages the app serves, not stated in the code
+    description: |-
+      Look up owners, add pets, book visits, list vets. No sign-in: the app has no authentication.
+      Evidence: src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java:49
+perspectives:
+  - name: Context
+    level: context
+    notes: |
+      The whole app as one box: who uses it and what it depends on outside itself.
+      **Answers:** what is this, and who uses it? Which database does it need?
+      **Facts from:** the scan (entry points, datasource config); the people and one-line descriptions were added from the code and README.
+      Expand the box to see the web application; its link opens Containers.
+    shows: petclinic
+    relations:
+      - from: staff
+        to: petclinic
+        label: Uses · browser, HTML pages
+        description: "Evidence: src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java:72"
+        confidence: inferred
+      - from: clients
+        to: petclinic
+        label: GET /vets · JSON
+        description: "Evidence: src/main/java/org/springframework/samples/petclinic/vet/VetController.java:65"
+        confidence: extracted
+      - from: petclinic
+        to: db
+        label: Reads & writes · JDBC
+        description: "Evidence: src/main/java/org/springframework/samples/petclinic/owner/OwnerRepository.java:36"
+        confidence: extracted
+  - name: Containers
+    level: containers
+    notes: |
+      The separately running pieces: one Spring Boot process and its database.
+      **Answers:** what do I deploy? What talks to the database, and how?
+      **Facts from:** the scan (build file, datasource config, schema.sql). Expand Database to see its 7 tables.
+    shows: spring-petclinic, db
+    relations:
+      - from: staff
+        to: spring-petclinic
+        label: HTTP · HTML pages
+        description: "Evidence: src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java:72"
+        confidence: inferred
+      - from: clients
+        to: spring-petclinic
+        label: HTTP · JSON
+        description: "Evidence: src/main/java/org/springframework/samples/petclinic/vet/VetController.java:65"
+        confidence: extracted
+      - from: spring-petclinic
+        to: db
+        label: Spring Data JPA · JDBC
+        description: "Evidence: src/main/java/org/springframework/samples/petclinic/owner/OwnerRepository.java:36"
+        confidence: extracted
+  - name: "Web application: its parts"
+    level: components
+    scope: Web application
+    notes: |
+      Inside the one process: the feature packages, and what each uses. Expand a package to see its files; turn on Classes to see the classes.
+      **Answers:** where does this feature live? If I change this part, what else uses it?
+      **Facts from:** the scan (packages, imports, routes, repositories); names and one-line purposes were added.
+    shows: spring-petclinic.model, spring-petclinic.owner, spring-petclinic.system, spring-petclinic.vet, spring-petclinic.petclinic, db
+    relations:
+      - from: spring-petclinic.owner
+        to: spring-petclinic.model
+        label: 4 imports
+        description: "Evidence: src/main/java/org/springframework/samples/petclinic/owner/Owner.java:23"
+        confidence: extracted
+      - from: spring-petclinic.petclinic
+        to: spring-petclinic.model
+        label: 2 imports
+        description: "Evidence: src/main/java/org/springframework/samples/petclinic/PetClinicRuntimeHints.java:21"
+        confidence: extracted
+      - from: spring-petclinic.petclinic
+        to: spring-petclinic.vet
+        label: 1 import
+        description: "Evidence: src/main/java/org/springframework/samples/petclinic/PetClinicRuntimeHints.java:23"
+        confidence: extracted
+      - from: spring-petclinic.vet
+        to: spring-petclinic.model
+        label: 3 imports
+        description: "Evidence: src/main/java/org/springframework/samples/petclinic/vet/Specialty.java:18"
+        confidence: extracted
+      - from: spring-petclinic.owner
+        to: db
+        label: "reads, writes: owners, types"
+        description: "Evidence: src/main/java/org/springframework/samples/petclinic/owner/OwnerRepository.java:36"
+        confidence: extracted
+      - from: spring-petclinic.vet
+        to: db
+        label: "reads, writes: vets"
+        description: "Evidence: src/main/java/org/springframework/samples/petclinic/vet/VetRepository.java:38"
+        confidence: extracted
+      - from: staff
+        to: spring-petclinic.owner
+        label: /owners/** · 13 routes
+        description: "Evidence: src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java:72"
+        confidence: inferred
+      - from: staff
+        to: spring-petclinic.vet
+        label: /vets.html
+        description: "Evidence: src/main/java/org/springframework/samples/petclinic/vet/VetController.java:44"
+        confidence: inferred
+      - from: staff
+        to: spring-petclinic.system
+        label: / · /oups
+        description: "Evidence: src/main/java/org/springframework/samples/petclinic/system/WelcomeController.java:25"
+        confidence: inferred
+      - from: clients
+        to: spring-petclinic.vet
+        label: GET /vets
+        description: "Evidence: src/main/java/org/springframework/samples/petclinic/vet/VetController.java:65"
+        confidence: extracted
+      - from: spring-petclinic.system
+        to: spring-petclinic.vet
+        label: configures the "vets" cache
+        description: "Evidence: src/main/java/org/springframework/samples/petclinic/system/CacheConfiguration.java:37, src/main/java/org/springframework/samples/petclinic/vet/VetRepository.java:45"
+        confidence: extracted
+  - name: "Owners: its classes"
+    level: code
+    scope: Owners
+    notes: |
+      The classes of the Owners component, the routes they serve and the calls between them.
+      **Answers:** exactly which code handles this? What breaks if I change OwnerRepository?
+      **Facts from:** read from the code; every arrow cites file:line.
+    relations:
+      - from: spring-petclinic.owner/OwnerController.java/OwnerController
+        to: spring-petclinic.owner/OwnerRepository.java/OwnerRepository
+        label: findById, save
+        description: "Evidence: src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java:67, src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java:84"
+        confidence: extracted
+      - from: spring-petclinic.owner/PetController.java/PetController
+        to: spring-petclinic.owner/OwnerRepository.java/OwnerRepository
+        label: findById, saveAndFlush
+        description: "Evidence: src/main/java/org/springframework/samples/petclinic/owner/PetController.java:69, src/main/java/org/springframework/samples/petclinic/owner/PetController.java:126"
+        confidence: extracted
+      - from: spring-petclinic.owner/VisitController.java/VisitController
+        to: spring-petclinic.owner/OwnerRepository.java/OwnerRepository
+        label: findById, save
+        description: "Evidence: src/main/java/org/springframework/samples/petclinic/owner/VisitController.java:66, src/main/java/org/springframework/samples/petclinic/owner/VisitController.java:109"
+        confidence: extracted
+      - from: spring-petclinic.owner/PetController.java/PetController
+        to: spring-petclinic.owner/PetValidator.java/PetValidator
+        label: validates
+        description: "Evidence: src/main/java/org/springframework/samples/petclinic/owner/PetController.java:96"
+        confidence: extracted
+      - from: spring-petclinic.owner/PetController.java/PetController
+        to: spring-petclinic.owner/PetTypeRepository.java/PetTypeRepository
+        label: findPetTypes
+        description: "Evidence: src/main/java/org/springframework/samples/petclinic/owner/PetController.java:64"
+        confidence: extracted
+      - from: spring-petclinic.owner/PetTypeFormatter.java/PetTypeFormatter
+        to: spring-petclinic.owner/PetTypeRepository.java/PetTypeRepository
+        label: findPetTypes
+        description: "Evidence: src/main/java/org/springframework/samples/petclinic/owner/PetTypeFormatter.java:53"
+        confidence: extracted
+      - from: spring-petclinic.owner/OwnerRepository.java/OwnerRepository
+        to: spring-petclinic.owner/Owner.java/Owner
+        label: loads
+        description: "Evidence: src/main/java/org/springframework/samples/petclinic/owner/OwnerRepository.java:36"
+        confidence: extracted
+      - from: spring-petclinic.owner/Owner.java/Owner
+        to: spring-petclinic.owner/Pet.java/Pet
+        label: has many
+        description: "Evidence: src/main/java/org/springframework/samples/petclinic/owner/Owner.java:64"
+        confidence: extracted
+      - from: spring-petclinic.owner/Pet.java/Pet
+        to: spring-petclinic.owner/Visit.java/Visit
+        label: has many
+        description: "Evidence: src/main/java/org/springframework/samples/petclinic/owner/Pet.java:56"
+        confidence: extracted
+      - from: spring-petclinic.owner/Pet.java/Pet
+        to: spring-petclinic.owner/PetType.java/PetType
+        label: is a
+        description: "Evidence: src/main/java/org/springframework/samples/petclinic/owner/Pet.java:52"
+        confidence: extracted
+      - from: spring-petclinic.owner/OwnerRepository.java/OwnerRepository
+        to: db
+        label: JPA · owners, pets, visits
+        description: "Evidence: src/main/java/org/springframework/samples/petclinic/owner/OwnerRepository.java:36"
+        confidence: extracted
+      - from: spring-petclinic.owner/PetTypeRepository.java/PetTypeRepository
+        to: db
+        label: JPA · types
+        description: "Evidence: src/main/java/org/springframework/samples/petclinic/owner/PetTypeRepository.java:30"
+        confidence: extracted
+    overrides:
+      - resourceId: spring-petclinic.owner/OwnerController.java/OwnerController, spring-petclinic.owner/OwnerRepository.java/OwnerRepository, spring-petclinic.owner/PetController.java/PetController, spring-petclinic.owner/VisitController.java/VisitController, spring-petclinic.owner/PetValidator.java/PetValidator, spring-petclinic.owner/PetTypeRepository.java/PetTypeRepository, spring-petclinic.owner/PetTypeFormatter.java/PetTypeFormatter, spring-petclinic.owner/Owner.java/Owner, spring-petclinic.owner/Pet.java/Pet, spring-petclinic.owner/Visit.java/Visit, spring-petclinic.owner/PetType.java/PetType
+        parentId: spring-petclinic.owner
+  - name: Book a visit for a pet
+    kind: process
+    notes: From the owner page to the new row in visits. Each step is one call, with the line that makes it.
+    steps:
+      - from: staff
+        to: spring-petclinic.owner/VisitController.java/VisitController
+        label: GET …/pets/{petId}/visits/new
+        evidence: src/main/java/org/springframework/samples/petclinic/owner/VisitController.java:90
+      - from: spring-petclinic.owner/VisitController.java/VisitController
+        to: spring-petclinic.owner/OwnerRepository.java/OwnerRepository
+        label: findById(ownerId), before every request
+        evidence: src/main/java/org/springframework/samples/petclinic/owner/VisitController.java:66
+      - from: spring-petclinic.owner/OwnerRepository.java/OwnerRepository
+        to: db
+        label: select owner, pets, visits
+        evidence: src/main/java/org/springframework/samples/petclinic/owner/Owner.java:64
+        verify: the SQL is generated by JPA (eager fetch); not read from a query in the code
+      - from: spring-petclinic.owner/VisitController.java/VisitController
+        to: staff
+        label: visit form (pets/createOrUpdateVisitForm)
+        evidence: src/main/java/org/springframework/samples/petclinic/owner/VisitController.java:92
+      - from: staff
+        to: spring-petclinic.owner/VisitController.java/VisitController
+        label: POST …/visits/new with date and description
+        evidence: src/main/java/org/springframework/samples/petclinic/owner/VisitController.java:97
+      - from: spring-petclinic.owner/VisitController.java/VisitController
+        to: spring-petclinic.owner/Owner.java/Owner
+        label: owner.addVisit(petId, visit)
+        evidence:
+          - src/main/java/org/springframework/samples/petclinic/owner/VisitController.java:108
+          - src/main/java/org/springframework/samples/petclinic/owner/Owner.java:173
+      - from: spring-petclinic.owner/VisitController.java/VisitController
+        to: spring-petclinic.owner/OwnerRepository.java/OwnerRepository
+        label: save(owner)
+        evidence: src/main/java/org/springframework/samples/petclinic/owner/VisitController.java:109
+      - from: spring-petclinic.owner/OwnerRepository.java/OwnerRepository
+        to: db
+        label: insert into visits
+        evidence: src/main/java/org/springframework/samples/petclinic/owner/Pet.java:56
+        verify: the insert comes from the JPA cascade on Pet.visits; not a statement in the code
+      - from: spring-petclinic.owner/VisitController.java/VisitController
+        to: staff
+        label: 'redirect to the owner: "Your visit has been booked"'
+        evidence: src/main/java/org/springframework/samples/petclinic/owner/VisitController.java:110
+    overrides:
+      - resourceId: spring-petclinic.owner/VisitController.java/VisitController, spring-petclinic.owner/OwnerRepository.java/OwnerRepository, spring-petclinic.owner/Owner.java/Owner
+        parentId: spring-petclinic.owner
+  - name: Overview
+    notes: "Boundaries: unit groups, units, stores, channels and outside systems. Arrows are manifest dependencies and interfaces crossing units, with counts. Raise the detail level to open units."
+    relations:
+      - from: clients
+        to: spring-petclinic
+        label: HTTP
+      - from: spring-petclinic
+        to: db
+        label: reads, writes
+  - name: API
+    notes: "Every HTTP endpoint and the auth found on it (guard, annotation or dependency). Red: no auth found."
+    relations:
+      - from: clients
+        to: spring-petclinic.owner.get-owners-new
+        label: no auth found
+        color: "#c62828"
+      - from: clients
+        to: spring-petclinic.owner.post-owners-new
+        label: no auth found
+        color: "#c62828"
+      - from: clients
+        to: spring-petclinic.owner.get-owners-find
+        label: no auth found
+        color: "#c62828"
+      - from: clients
+        to: spring-petclinic.owner.get-owners
+        label: no auth found
+        color: "#c62828"
+      - from: clients
+        to: spring-petclinic.owner.get-owners-ownerid-edit
+        label: no auth found
+        color: "#c62828"
+      - from: clients
+        to: spring-petclinic.owner.post-owners-ownerid-edit
+        label: no auth found
+        color: "#c62828"
+      - from: clients
+        to: spring-petclinic.owner.get-owners-ownerid
+        label: no auth found
+        color: "#c62828"
+      - from: clients
+        to: spring-petclinic.owner.get-owners-ownerid-pets-new
+        label: no auth found
+        color: "#c62828"
+      - from: clients
+        to: spring-petclinic.owner.post-owners-ownerid-pets-new
+        label: no auth found
+        color: "#c62828"
+      - from: clients
+        to: spring-petclinic.owner.get-owners-ownerid-pets-petid-edit
+        label: no auth found
+        color: "#c62828"
+      - from: clients
+        to: spring-petclinic.owner.post-owners-ownerid-pets-petid-edit
+        label: no auth found
+        color: "#c62828"
+      - from: clients
+        to: spring-petclinic.owner.get-owners-ownerid-pets-petid-visits-
+        label: no auth found
+        color: "#c62828"
+      - from: clients
+        to: spring-petclinic.owner.post-owners-ownerid-pets-petid-visits
+        label: no auth found
+        color: "#c62828"
+      - from: clients
+        to: spring-petclinic.system.get-oups
+        label: no auth found
+        color: "#c62828"
+      - from: clients
+        to: spring-petclinic.system.get
+        label: no auth found
+        color: "#c62828"
+      - from: clients
+        to: spring-petclinic.vet.get-vets.html
+        label: no auth found
+        color: "#c62828"
+  - name: Data
+    notes: Which component reads or writes each table (query builders, ORM repositories and SQL strings).
+    relations:
+      - from: spring-petclinic.owner
+        to: t.owners
+        label: reads, writes
+        description: "Evidence: src/main/java/org/springframework/samples/petclinic/owner/OwnerRepository.java:36"
+      - from: spring-petclinic.owner
+        to: t.types
+        label: reads, writes
+        description: "Evidence: src/main/java/org/springframework/samples/petclinic/owner/PetTypeRepository.java:30"
+      - from: spring-petclinic.vet
+        to: t.vets
+        label: reads, writes
+        description: "Evidence: src/main/java/org/springframework/samples/petclinic/vet/VetRepository.java:38"
+  - name: Findings
+    notes: Each finding points at what it is about. They are leads for review, not verdicts.
+    relations:
+      - from: f.1-no-auth
+        to: spring-petclinic.owner
+        label: no-auth
+        color: "#c62828"
+      - from: f.2-no-auth
+        to: spring-petclinic.system
+        label: no-auth
+        color: "#c62828"
+      - from: f.3-no-auth
+        to: spring-petclinic.vet
+        label: no-auth
+        color: "#c62828"
+  - name: Components
+    notes: Imports between components. The label counts the import statements behind each arrow.
+    relations:
+      - from: spring-petclinic.owner
+        to: spring-petclinic.model
+        label: 4 imports
+        description: "Evidence: src/main/java/org/springframework/samples/petclinic/owner/Owner.java:23"
+      - from: spring-petclinic.petclinic
+        to: spring-petclinic.model
+        label: 2 imports
+        description: "Evidence: src/main/java/org/springframework/samples/petclinic/PetClinicRuntimeHints.java:21"
+      - from: spring-petclinic.petclinic
+        to: spring-petclinic.vet
+        label: 1 import
+        description: "Evidence: src/main/java/org/springframework/samples/petclinic/PetClinicRuntimeHints.java:23"
+      - from: spring-petclinic.vet
+        to: spring-petclinic.model
+        label: 3 imports
+        description: "Evidence: src/main/java/org/springframework/samples/petclinic/vet/Specialty.java:18"
