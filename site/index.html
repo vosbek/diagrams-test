@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DevXP Landscape: architecture diagrams from code</title>
+<style>
+  :root { --line:#e4e7ec; --text:#1d2433; --muted:#667085; --accent:#4338ca;
+    font-family: Inter, "Segoe UI", system-ui, sans-serif; color: var(--text); }
+  body { margin: 0; background: #f6f7f9; }
+  main { max-width: 980px; margin: 0 auto; padding: 56px 24px 64px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 650; }
+  .logo { width: 22px; height: 22px; border-radius: 6px; background: var(--accent); }
+  h1 { font-size: 30px; margin: 28px 0 10px; letter-spacing: -.01em; }
+  p.lead { font-size: 16px; line-height: 1.6; color: #344054; max-width: 720px; margin: 0; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin-top: 36px; }
+  a.card { display: block; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 20px; text-decoration: none; color: inherit; box-shadow: 0 1px 2px rgba(16,24,40,.05); }
+  a.card:hover { border-color: #c7cdfa; }
+  .k { font: 12px ui-monospace, Menlo, Consolas, monospace; color: var(--muted); }
+  .n { font-size: 18px; font-weight: 650; margin: 6px 0 8px; }
+  .d { color: #344054; line-height: 1.5; font-size: 14px; }
+  .go { margin-top: 14px; color: var(--accent); font-weight: 600; font-size: 14px; }
+  h2 { font-size: 15px; margin: 44px 0 10px; }
+  ul { margin: 0; padding-left: 20px; color: #344054; line-height: 1.7; font-size: 14px; }
+  .foot { margin-top: 40px; color: var(--muted); font-size: 12.5px; line-height: 1.6; }
+</style>
+</head>
+<body>
+<main>
+  <div class="brand"><div class="logo"></div>DevXP Landscape</div>
+  <h1>Architecture diagrams drawn from the code</h1>
+  <p class="lead">Point it at a repository and it drafts the system's architecture at four levels (context, containers, components, code) plus workflows, with every box and line citing the file and line it came from. Open a box in place to see its parts; click one for what it offers, what calls it, what it calls and what a change would touch.</p>
+
+  <div class="grid">
+    <a class="card" href="online-boutique.html">
+      <div class="k">12 microservices · Go, C#, Java, Node.js, Python · gRPC</div>
+      <div class="n">Online Boutique</div>
+      <div class="d">Google's microservices demo shop. Every gRPC call between services found and cited; a "Place an order" workflow.</div>
+      <div class="go">Open the diagram →</div>
+    </a>
+    <a class="card" href="petclinic.html">
+      <div class="k">Spring Boot monolith · Java</div>
+      <div class="n">Spring PetClinic</div>
+      <div class="d">A classic web application: owners, pets, vets and visits, with its HTTP routes and a "Book a visit" workflow.</div>
+      <div class="go">Open the diagram →</div>
+    </a>
+    <a class="card" href="vscode.html">
+      <div class="k">Very large codebase · TypeScript</div>
+      <div class="n">VS Code</div>
+      <div class="d">Processes, the window's areas and the extension host, opened one level at a time so a huge codebase stays readable.</div>
+      <div class="go">Open the diagram →</div>
+    </a>
+  </div>
+
+  <h2>Things to try</h2>
+  <ul>
+    <li>Use the left navigation to move between Context, Containers, Components and Code.</li>
+    <li>Press + on a box to open it in place; "its parts ›" opens the next level.</li>
+    <li>Click any box: the panel on the right lists what it offers, who calls it, what it calls, the settings it reads and where it runs, each linked to its line of code.</li>
+    <li>Open a workflow and press the walkthrough button to step through it.</li>
+    <li>Ctrl K searches every box and view.</li>
+  </ul>
+
+  <div class="foot">Read-only demo pages generated from public open-source repositories (Online Boutique, Spring PetClinic, VS Code); each diagram is a single offline HTML file. Large pages (VS Code, about 11 MB) take a few seconds to load.</div>
+</main>
+</body>
+</html>
