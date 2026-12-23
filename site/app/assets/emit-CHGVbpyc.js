@@ -1,0 +1,1 @@
+export{t as emitYaml}from"./emit-BvBopYnc.js";

@@ -2,6 +2,7 @@
   "title": "Demo diagrams",
   "files": [
     "online-boutique/landscape.yaml",
+    "panwatch/landscape.yaml",
     "petclinic/landscape.yaml",
     "vscode/landscape.yaml"
   ]

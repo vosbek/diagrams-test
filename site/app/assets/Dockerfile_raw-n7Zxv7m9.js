@@ -1,0 +1,7 @@
+var e=`FROM python:3.12-slim
+WORKDIR /srv
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+COPY *.py ./
+CMD ["python", "worker.py"]
+`;export{e as default};
